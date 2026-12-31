@@ -26,7 +26,7 @@ function material(c,mode) {
   const {base,ink,layer,side,accent}=palette(c,mode)
   const dark=mode==='dark', glass=c.material!=='plain',liquid=c.material==='liquid'
   const e=c.edge/100*(liquid?1:glass ? 0.36:0)
-  const w=c.wallpaper==='photo', near='#ffffff'
+  const w=isLocal(c.wallpaper), near='#ffffff'
   const shadow=dark?'#000919':'#193758'
   const glassOpacity=f=>glass?1-f/100:1
   const clarity=liquid?c.clarity/100:0
@@ -107,6 +107,21 @@ function apply(ctx) {
   style.dataset.tideglass='1'
   style.textContent=css
   const lens=mountLens()
+  let media=null,serial=0
+  const live=liveLayer(message=>{
+    live.clear();warning=message||'动态壁纸播放失败，请重新选择文件。';notify()
+  })
+  async function restoreMedia(){
+    const token=++serial
+    try{
+      const data=await mediaStore()
+      if(!disposed&&token===serial){
+        media=data||null
+        if(cfg.wallpaper==='live'&&!media)cfg.wallpaper='auto'
+        notify();schedule()
+      }
+    }catch{if(!disposed){warning='无法读取本地动态壁纸。';notify()}}
+  }
   function read(){
     try{
       const image=localStorage.getItem(PHOTO)
@@ -134,6 +149,18 @@ function apply(ctx) {
       catch(err){warning='本地存储空间不足，本次修改仅在当前窗口生效。';console.warn(ID,err)}
       notify();schedule()
     },
+    get media(){return media},
+    async setMedia(file,title,project,preview){
+      const value=!file?null:project||/\.pkg$/i.test(file.name)?await prepareScene(file,title,project,preview):await prepareMedia(file,title)
+      if(disposed)return
+      await mediaStore(value)
+      if(disposed)return
+      serial++;media=value
+      api.update(value?{wallpaper:'live',paused:false,posX:50,posY:50,zoom:100,soften:0}:
+        {wallpaper:cfg.wallpaper==='live'?'auto':cfg.wallpaper})
+      try{localStorage.setItem(ID+':media',String(Date.now()))}
+      catch{warning='壁纸已在本机更新，其他窗口需重载后生效。';notify()}
+    },
     async upload(file){
       const image=await readPhoto(file)
       if(disposed)return
@@ -149,6 +176,7 @@ function apply(ctx) {
     },
     wall(mode){
       const key=cfg.wallpaper
+      if(key==='live')return media?.poster||art[cfg.preset][mode]
       if(key==='none')return ''
       if(key==='photo')return photo
       return art[key==='auto'?cfg.preset:Number(key)][mode]
@@ -161,6 +189,7 @@ function apply(ctx) {
     body.style.setProperty(prop,String(value))
   }
   function release(){
+    live.clear()
     lens.update({...cfg,enabled:false})
     body.removeAttribute('data-tg')
     body.removeAttribute('data-tg-sub')
@@ -183,7 +212,9 @@ function apply(ctx) {
       removePalette=ctx.theme.overrideTokens(ID,overrides(cfg))
     }
     prevMode=api.mode
-    const image=api.wall(prevMode)
+    const dynamic=cfg.wallpaper==='live'&&media
+    const image=dynamic?'':api.wall(prevMode)
+    live.set(dynamic||null,cfg.paused||!cfg.wall,cfg.sceneFps)
     if(cachedImage!==image){
       // Keep the encoded picture out of the inherited variable set.
       backdrop.textContent=image?'body[data-tg] [data-slot="root"] > div:has(> [data-shell-bottom])::after{background-image:url("'+image+'")}':''
@@ -200,11 +231,12 @@ function apply(ctx) {
     if(!disposed&&!paintId)paintId=requestAnimationFrame(paint)
   }
   function sync(event){
+    if(event.key===ID+':media'||event.key===null)restoreMedia()
     if(event.key===null||event.key===SAVED){loadLooks();notify()}
     if(event.key!==null&&event.key!==PREF&&event.key!==PHOTO)return
     read();notify();schedule()
   }
-  read();loadLooks()
+  read();loadLooks();restoreMedia()
   ctx.effect(()=>{
     document.head.append(style,backdrop)
     window.addEventListener('storage',sync)

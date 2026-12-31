@@ -57,7 +57,7 @@ function mountOptics(){
     ctx.globalAlpha=1
     ctx.fillStyle=p.layer
     const alpha=kind==='sub'?1-subTransparency(c)/100:kind==='menu'?1-c.popup/100:1-c.input/100
-    ctx.globalAlpha=c.wallpaper==='photo'?Math.max(.79,alpha):alpha*(1-.62*c.clarity/100)
+    ctx.globalAlpha=isLocal(c.wallpaper)?Math.max(.79,alpha):alpha*(1-.62*c.clarity/100)
     opaqueFill()
     ctx.restore()
   }

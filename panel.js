@@ -55,7 +55,8 @@ function makePanel(api){
     const [busy,setBusy]=React.useState(false)
     const [draft,nameLook]=React.useState('')
     const [pending,setPending]=React.useState(null)
-    const file=React.useRef(null)
+    const file=React.useRef(null),folder=React.useRef(null)
+    const [items,setItems]=React.useState([])
     const c=api.cfg,mode=api.mode,active=api.snapshot.preference
     const pic=api.wall(mode),wall=c.wallpaper
     function slider(id,label,suffix='%',cap=fields[id][1]){
@@ -94,20 +95,20 @@ function makePanel(api){
         c.material!=='plain'?h(React.Fragment,null,
           c.material==='liquid'&&slider('clarity','玻璃清透度'),
           slider('edge',c.material==='liquid'?'边缘折射':'边缘高光'),slider('blur','磨砂半径',' px'),
-          slider('sidebar','侧栏透明度','%',wall==='photo'?28:80),slider('input','输入框透明度','%',wall==='photo'?21:85),
-          slider('popup','菜单与弹窗透明度','%',wall==='photo'?25:62)):
+          slider('sidebar','侧栏透明度','%',isLocal(wall)?28:80),slider('input','输入框透明度','%',isLocal(wall)?21:85),
+          slider('popup','菜单与弹窗透明度','%',isLocal(wall)?25:62)):
           h('p',null,'全局实色下仍可单独设置二级菜单和新会话按钮。'),
-        slider('chat','聊天区透明度','%',wall==='photo'?18:35),
-        h('p',null,wall==='photo'?'使用本地壁纸时会限制透明度，确保文字清晰。':'聊天区透明度在有消息的会话中生效。菜单和弹窗会额外虚化背后的文字。'))
+        slider('chat','聊天区透明度','%',isLocal(wall)?18:35),
+        h('p',null,isLocal(wall)?'使用本地壁纸时会限制透明度，确保文字清晰。':'聊天区透明度在有消息的会话中生效。菜单和弹窗会额外虚化背后的文字。'))
     }
     function details(){
       const variant=(label,key,opacity,max)=>h(React.Fragment,{key},
         h('div',{className:'tg-row'},label,segments([['auto','跟随'],['liquid','液态玻璃'],['frost','磨砂'],['plain','实色']],c[key],v=>api.update({[key]:v}),label+'材质')),
         resolveStyle(c,key)!=='plain'&&(key!=='subStyle'||c[key]!=='auto')&&slider(opacity,label+'透明度','%',max))
       return h(React.Fragment,null,
-        variant('二级菜单','subStyle','subOpacity',wall==='photo'?25:75),
-        variant('新会话按钮','newStyle','newOpacity',wall==='photo'?28:90),
-        variant('发送按钮','sendStyle','sendOpacity',wall==='photo'?30:80),
+        variant('二级菜单','subStyle','subOpacity',isLocal(wall)?25:75),
+        variant('新会话按钮','newStyle','newOpacity',isLocal(wall)?28:90),
+        variant('发送按钮','sendStyle','sendOpacity',isLocal(wall)?30:80),
         h('p',null,'跟随全局材质时，二级菜单也同步菜单透明度。新会话仅调整侧栏按钮。'),
         h('div',{className:'tg-row tg-divider'},'投影',switcher('shade','启用投影')),
         c.shade&&h(React.Fragment,null,slider('shadePower','阴影浓度'),slider('shadeSize','模糊半径',' px'),slider('shadeY','垂直偏移',' px')),
@@ -117,6 +118,7 @@ function makePanel(api){
       const name=draft.trim()
       const same=x=>JSON.stringify(parseConfig(c))===JSON.stringify(x.config)
       const use=x=>{
+        if(x.config.wallpaper==='live'&&!api.media){showError('请先导入动态壁纸。');return}
         if(x.config.wallpaper==='photo'&&!api.photo){showError('这套预设需要本地壁纸，请先选择图片。');return}
         api.update(x.config);showError('');setPending(null)
       }
@@ -141,30 +143,54 @@ function makePanel(api){
           h('i',{style:{background:x.config[mode][1]}}),h('strong',null,x.name),
           btn(same(x)?'已应用':'应用',()=>use(x),'tg-action',{disabled:same(x)}),
           btn('删除',()=>setPending({name:x.name,action:'删除'}),'tg-link'))),
-        h('p',null,'保存明暗配色、材质、动效、阴影与壁纸设置。所有预设共享当前导入的本地图片。恢复默认不会删除预设。'))
+        h('p',null,'保存明暗配色、材质、动效、阴影与壁纸设置。所有预设共享当前导入的本地图片和动态壁纸。恢复默认不会删除预设。'))
     }
     function wallpaper(){
-      async function upload(e){
-        const chosen=e.currentTarget.files[0]
-        e.currentTarget.value=''
-        if(!chosen)return
+      async function run(task){
         showError('');setBusy(true)
-        try{await api.upload(chosen)}catch(err){showError(err.message)}finally{setBusy(false)}
+        try{await task()}catch(err){showError(err.message)}finally{setBusy(false)}
+      }
+      function choose(e){
+        const input=e.currentTarget,files=Array.from(input.files)
+        input.value=''
+        if(!files.length)return
+        if(input===folder.current)return run(async()=>setItems(await workshop(files)))
+        useFile(files[0],files[0].name)
+      }
+      function useFile(f,name,project,preview){
+        run(async()=>{
+          if(project||/\.pkg$/i.test(f.name)||f.type.startsWith('video/')||f.type==='image/gif')await api.setMedia(f,name,project,preview)
+          else await api.upload(f)
+          setItems([])
+        })
       }
       return h(React.Fragment,null,
-        h('div',{className:'tg-row'},segments([['auto','随配色'],['none','纯色'],...(api.photo?[['photo','我的图片']]:[])],wall,v=>api.update({wallpaper:v}),'壁纸来源'),
-          h('input',{hidden:true,ref:file,type:'file',accept:'image/jpeg,image/png,image/webp,image/avif',onChange:upload}),
-          btn(h(React.Fragment,null,mark('upload'),busy?'正在处理':'选择图片'),()=>file.current.click(),'tg-action',{disabled:busy})),
+        h('div',{className:'tg-row'},segments([['auto','随配色'],['none','纯色'],...(api.photo?[['photo','图片']]:[]),...(api.media?[['live','动态']]:[])],wall,v=>api.update({wallpaper:v}),'壁纸来源'),
+          h('input',{hidden:true,ref:file,type:'file',accept:'image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,.pkg',onChange:choose}),
+          btn(h(React.Fragment,null,mark('upload'),busy?'正在处理':'图片或视频'),()=>file.current.click(),'tg-action',{disabled:busy})),
+        h('div',{className:'tg-row tg-import'},
+          h('div',null,h('strong',null,'Wallpaper Engine'),h('p',null,'选择作品文件夹或工坊 431960 目录')),
+          h('input',{hidden:true,ref:folder,type:'file',webkitdirectory:'',onChange:choose}),
+          btn('浏览工坊文件夹',()=>folder.current.click(),'tg-action',{disabled:busy})),
+        items.length>0&&h('div',{className:'tg-workshop'},
+          btn('收起作品列表',()=>setItems([]),'tg-link'),
+          items.map(({file,kind,title,preview,project},i)=>btn(h(React.Fragment,null,h(Artwork,{file:preview}),h('span',null,title),h('small',null,kind)),()=>useFile(file,kind+' · '+title,project,preview),'tg-project',{key:i,disabled:busy}))),
+        api.media&&h('div',{className:'tg-row tg-import'},
+          h('span',{title:api.media.title},api.media.title,h('p',null,api.media.scene?'WebGL 2 · 实时渲染':api.media.width+' × '+api.media.height)),
+          wall==='live'&&btn(c.paused?'继续播放':'暂停播放',()=>api.update({paused:!c.paused}),'tg-action'),
+          btn('移除动态壁纸',()=>run(()=>api.setMedia(null)),'tg-link',{disabled:busy})),
+        wall==='live'&&api.media?.scene&&slider('sceneFps','场景帧率',' fps'),
+        h('p',{className:'tg-help'},'支持 scene.pkg、MP4、WebM（≤256 MB）和 GIF（≤32 MB）。场景不执行脚本，Web 作品仅读取预览。导入新动态壁纸会替换旧副本。'),
         h('div',{className:'tg-tiles'},presets.map((s,i)=>tile(s.name,art[i][mode],()=>api.update({wallpaper:String(i)}),wall===String(i),i))),
         wall!=='none'&&h(React.Fragment,null,slider('wall','壁纸可见度'),slider('soften','背景虚化',' px'),slider('zoom','画面缩放'),slider('posX','水平位置'),slider('posY','垂直位置')),
         api.photo&&btn('移除本地壁纸',()=>{api.forgetPhoto();showError('')},'tg-link'),
-        h('p',null,'支持 JPG、PNG、WebP 和 AVIF。仅在本机保存压缩副本，原图不变。'))
+        h('p',null,'支持 JPG、PNG、WebP 和 AVIF。图片和动态壁纸各保留一份本地副本。'))
     }
     const preset=presets[c.preset].name
     return h('div',{className:'tg-panel','data-tg-panel':''},
       h('div',{className:'tg-top'},h('h2',null,h(WaveIcon,{size:22}),'汐光'),
         btn(h(React.Fragment,null,mark('reset'),'恢复默认'),()=>ask(true),'tg-link'),switcher('enabled','启用汐光')),
-      confirm&&h('div',{className:'tg-confirm'},h('span',null,'恢复汐光默认外观？已导入的图片会保留。'),
+      confirm&&h('div',{className:'tg-confirm'},h('span',null,'恢复汐光默认外观？已导入的壁纸会保留。'),
         btn('取消',()=>ask(false),'tg-link'),btn('恢复',()=>{api.update(defaults);ask(false);showError('')},'tg-action')),
       (error||api.warning)&&h('p',{role:'alert'},error||api.warning),
       c.enabled?h(React.Fragment,null,

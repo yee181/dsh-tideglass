@@ -1,8 +1,8 @@
 # 汐光 Tideglass
 
-为 DeepSeek Harness 桌面端设计的液态玻璃主题。四组明暗配色，八张内置壁纸，支持菜单折射、指针高光与三档动效。
+为 DeepSeek Harness 桌面端设计的液态玻璃主题。四组明暗配色，八张内置壁纸，支持 Wallpaper Engine 场景、视频壁纸、菜单折射、指针高光与三档动效。
 
-**[下载汐光 1.4.4](https://github.com/yee181/dsh-tideglass/releases/download/v1.4.4/dsh-tideglass-1.4.4.tgz)** · [安装说明](#安装-144) · [更新记录](https://github.com/yee181/dsh-tideglass/releases)
+**[下载汐光 1.5.0](https://github.com/yee181/dsh-tideglass/releases/download/v1.5.0/dsh-tideglass-1.5.0.tgz)** · [安装说明](#安装-150) · [更新记录](https://github.com/yee181/dsh-tideglass/releases)
 
 ![潮汐深色模式下的新会话界面](docs/home-144.png)
 
@@ -10,9 +10,15 @@
 | :---: | :---: | :---: |
 | [![配色](docs/panel-144.png)](docs/panel-144.png) | [![局部与阴影](docs/details-144.png)](docs/details-144.png) | [![预设](docs/looks-144.png)](docs/looks-144.png) |
 
-## 安装 1.4.4
+## 动态壁纸
 
-1. 从 [GitHub Releases](https://github.com/yee181/dsh-tideglass/releases/tag/v1.4.4) 下载 [dsh-tideglass-1.4.4.tgz](https://github.com/yee181/dsh-tideglass/releases/download/v1.4.4/dsh-tideglass-1.4.4.tgz)，放到固定目录，无需解压。
+打开「设置 → 汐光 → 壁纸」，点击「浏览工坊文件夹」导入 Wallpaper Engine 场景，或点击「图片或视频」选择本地文件。
+
+![汐光 1.5.0 的动态壁纸和工坊导入入口](docs/wall-150.png)
+
+## 安装 1.5.0
+
+1. 下载 [dsh-tideglass-1.5.0.tgz](https://github.com/yee181/dsh-tideglass/releases/download/v1.5.0/dsh-tideglass-1.5.0.tgz)，放到固定目录，无需解压。
 2. 停用其他主题插件，在 DSH 插件管理器中添加本地包，选择刚才的文件并启用。请保留这个文件，当前配置可能仍会引用它。
 3. 打开「设置 → 汐光」，选择配色和材质。要恢复原生外观，关闭汐光页面右上角的开关即可。
 
@@ -41,7 +47,9 @@
 - **其他界面**　左右侧栏、提示气泡、插件管理、自动化任务与常用按钮使用较轻的透色和高光。保留阅读区、终端及第三方插件自定义控件的原有结构。效果限于 DSH 界面，不涉及系统窗口和 Windows 文件选择器。
 - **侧栏**　Windows 标题栏中的收起和展开按钮沿用 DSH 的位置与热区，收起后可点左上角按钮恢复，也可使用默认快捷键 Ctrl + Alt + B。
 - **壁纸**　可随配色切换、固定一组、使用纯色或选择本机图片。选择本机图片时只保留一份压缩副本（最长边不超过 2880 像素），不上传图片。横纵位置只在相应方向有裁切时改变画面。可单独移除图片。
-- **恢复默认**　恢复插件初始参数，不改动 DSH 的浅色、深色或跟随系统设置，不删除导入的图片。
+- **动态壁纸**　在「设置 → 汐光 → 壁纸」导入本地 MP4、WebM（最大 256 MB）或 GIF（最大 32 MB）。视频静音循环，窗口隐藏时暂停。当前动态壁纸在 IndexedDB 中保留一份本地副本，替换或移除不会修改源文件。预设共享这份副本。
+- **Wallpaper Engine**　点击「浏览工坊文件夹」，选择 Steam 库内的 `steamapps/workshop/content/431960` 或单个作品目录。视频作品直接导入视频，Scene 使用内置 [WebWallGL](https://github.com/oneincase/webwallgl) 在隔离页面实时渲染 scene.pkg（上限 256 MB），默认 24 fps，支持 15 至 30 fps。部分特效、脚本和依赖外部素材的场景可能与原版不同。Web 作品只使用作者的预览图。不会执行工坊脚本。
+- **恢复默认**　恢复插件初始参数，不改动 DSH 的浅色、深色或跟随系统设置，不删除导入的壁纸。
 
 ## 开发
 
@@ -51,6 +59,6 @@
 
 主机版本参考 [主题运行时](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.4.0-rc.2/packages/client/ui-theme/src/client/index.ts)、[主题呈现器](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.4.0-rc.2/packages/client/ui-layout/src/client/theme-presenter.ts) 和 [设置扩展](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.4.0-rc.2/packages/client/ui-settings/README.zh.md)。
 
-使用 Node 24 或更新版本运行 `node build.mjs <暂存目录>/package`，再从暂存目录运行 `tar -czf dsh-tideglass-1.4.4.tgz package`。把 tgz 保存在固定位置后，通过 DSH 插件管理器添加本地包。不要移除仍被 profile 引用的 tgz。无需编译 CSS 或联网下载任何依赖。仅在重新绘制内置壁纸时需要 Playwright 和 Chromium，设置 BROWSER_EXE 后运行 `node art-build.cjs`。
+使用 Node 24 或更新版本运行 `node build.mjs <暂存目录>/package`，再从暂存目录运行 `tar -czf dsh-tideglass-1.5.0.tgz package`。把 tgz 保存在固定位置后，通过 DSH 插件管理器添加本地包。不要移除仍被 profile 引用的 tgz。无需编译 CSS 或联网下载任何依赖。仅在重新绘制内置壁纸时需要 Playwright 和 Chromium，设置 BROWSER_EXE 后运行 `node art-build.cjs`。
 
 本项目使用 [MIT 许可证](LICENSE)。第三方组件的署名与许可见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。

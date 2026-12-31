@@ -101,3 +101,13 @@
 }
 .tg-panel .tg-looks .tg-reading{background-color:#dce3e8;display:grid;place-items:center}
 .tg-panel .tg-reading::before{content:"";width:54%;height:68%;border-radius:6px;background:linear-gradient(#59747d,#59747d) 20% 24%/38% 8% no-repeat,repeating-linear-gradient(#9cafb9 0 2px,transparent 2px 7px) center 72%/75% 39% no-repeat,#fcfdfc;box-shadow:0 2px 5px #12243724}
+
+.tg-panel .tg-import{background:var(--hover);border-radius:14px;padding:10px 12px}
+.tg-panel .tg-import p{margin:2px 0 0}
+.tg-panel .tg-import>span,.tg-panel .tg-project span{flex:1;min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.tg-panel .tg-workshop{max-height:192px;overflow-y:auto}
+.tg-panel .tg-project{display:flex;width:100%;justify-content:space-between}
+.tg-panel .tg-project small{color:var(--sub)}
+
+.tg-panel .tg-project img{width:56px;height:32px;border-radius:7px;object-fit:cover}
+.tg-panel .tg-help{margin-bottom:14px}

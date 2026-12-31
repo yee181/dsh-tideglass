@@ -210,3 +210,16 @@ body[data-tg] [data-testid="schedule-recommendations"] li > button:hover{backgro
     --tg-input:var(--tg-layer);--tg-page:var(--tg-base);--tg-vapor:none;--tg-fog:none
   }
 }
+
+/* Fade the scrollable content, leaving the glass rim uninterrupted. */
+body[data-tg] [data-trigger-menu][data-overflow-below]::after{content:none}
+body[data-tg] [data-trigger-menu][data-overflow-below] > [role=listbox]{
+  mask-image:linear-gradient(black calc(100% - 16px),transparent)
+}
+body[data-tg] .tg-live{
+  position:absolute;inset:var(--tg-bleed);width:calc(100% - 2 * var(--tg-bleed));height:calc(100% - 2 * var(--tg-bleed));
+  z-index:-2;pointer-events:none;object-fit:cover;object-position:var(--tg-position);
+  opacity:var(--tg-wall-opacity);transform:scale(var(--tg-zoom));transform-origin:var(--tg-position);filter:var(--tg-soften)
+}
+
+body[data-tg] iframe.tg-live{border:0;color-scheme:normal}

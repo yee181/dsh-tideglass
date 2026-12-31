@@ -146,7 +146,7 @@ function mountLens(){
     if(el.matches(newSelector)){fallback(s);return}
     // WebGL already bends the edge. Use one native blur for the live centre
     // and reserve the SVG displacement texture for the fallback path.
-    if(gpu.attach(el,()=>{resize.unobserve(el);fallback(s)}))resize.observe(el)
+    if(cfg.wallpaper!=='live'&&gpu.attach(el,()=>{resize.unobserve(el);fallback(s)}))resize.observe(el)
     else fallback(s)
   }
   function detach(s){
@@ -171,7 +171,7 @@ function mountLens(){
     for(const s of surfaces.values())if(!s.el.isConnected)detach(s)
   })
   function update(next,mode=currentMode,image=wall){
-    const changed=cfg&&(next.material!==cfg.material||next.subStyle!==cfg.subStyle||next.newStyle!==cfg.newStyle||!!next.edge!==!!cfg.edge)
+    const changed=cfg&&((next.wallpaper==='live')!==(cfg.wallpaper==='live')||next.material!==cfg.material||next.subStyle!==cfg.subStyle||next.newStyle!==cfg.newStyle||!!next.edge!==!!cfg.edge)
     cfg=next
     if(cfg.enabled)for(const bend of [thumbBend,sendBend])bend.setAttribute("scale",String(cfg.edge*.14))
     currentMode=mode;wall=image

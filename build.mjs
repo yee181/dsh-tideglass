@@ -13,15 +13,23 @@ for(const f of ['package.json','index.js','cordis.patch.yml','icon.svg','README.
 const art=Array.from({length:4},(_,i)=>Object.fromEntries(['light','dark'].map(m=>[
   m,'data:image/webp;base64,'+readFileSync(join(root,'art',i+m[0]+'.webp')).toString('base64')
 ])))
+const sceneDocument = [
+  '<!doctype html><meta charset="utf-8">',
+  `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; media-src blob: data:; font-src blob: data:; connect-src blob: data:; worker-src blob:">`,
+  '<style>body{margin:0;overflow:hidden}#scene{width:100vw;height:100vh}</style><div id="scene"></div>',
+  // The isolated frame has no CacheStorage. Select the renderer's in-memory cache.
+  '<script>{const caches=undefined;',text('vendor/webwallgl.global.min.js'), '}</script><script>',text('scene.js'),'</script>'
+].join('\n')
 const client = [
   'window.__ModuleLoader__.load({id:"dsh-tideglass",factory(require){',
   '"use strict"; const React = require("react");',
+  'const sceneDocument='+JSON.stringify(sceneDocument)+';',
   'const art='+JSON.stringify(art)+';',
   'const css='+JSON.stringify(['glass.css','panel.css','motion.css'].map(text).join('\n'))+';',
   'const optics=(()=>{',
   stripTypeScriptTypes(text('vendor/engine.ts')).replace(/^export /gm,''),
   'return {getGlassEngine,stepSpring,SPRINGS}})();',
-  ...['palette.js','optics.js','motion.js','lens.js','panel.js','theme.js'].map(text),
+  ...['palette.js','optics.js','motion.js','lens.js','live.js','panel.js','theme.js'].map(text),
   'return { [Symbol.toStringTag]:"Module", inject:["slots","theme"], apply };',
   '}});'
 ].join('\n')
