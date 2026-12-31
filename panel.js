@@ -41,12 +41,20 @@ function ColorField({title,value,change}){
 function makePanel(api){
   const modes=[['light','浅色','light'],['dark','深色','dark'],['system','跟随系统','system']]
   const tempos=Object.entries(speeds).map(([id,item])=>[id,item.label])
+  const looks=[
+    ['清透海湾',0,{input:81,sidebar:58,popup:55,blur:4,edge:93,clarity:96,shadePower:32,shadeSize:30,shadeY:8}],
+    ['暮色暖光',1,{material:'frost',blur:24,sidebar:40,input:54,shadePower:64,shadeSize:56,shadeY:18}],
+    ['竹影轻盈',2,{popup:36,newStyle:'liquid',newOpacity:60,subStyle:'frost',subOpacity:29,speed:'balanced',shadeY:7,shadeSize:24}],
+    ['月白静读',3,{material:'plain',wallpaper:'none',motion:false,shade:false,chat:0}]
+  ].map(([name,i,patch])=>({name,config:parseConfig({preset:i,light:presets[i].light,dark:presets[i].dark,...patch})}))
   return function TidePanel(){
     React.useSyncExternalStore(api.listen,api.current)
     const [tab,select]=React.useState('color')
     const [confirm,ask]=React.useState(false)
     const [error,showError]=React.useState('')
     const [busy,setBusy]=React.useState(false)
+    const [draft,nameLook]=React.useState('')
+    const [pending,setPending]=React.useState(null)
     const file=React.useRef(null)
     const c=api.cfg,mode=api.mode,active=api.snapshot.preference
     const pic=api.wall(mode),wall=c.wallpaper
@@ -61,7 +69,7 @@ function makePanel(api){
       return btn(h('span',null),()=>api.update({[id]:!c[id]}),'tg-switch',{role:'switch','aria-checked':c[id],'aria-label':label,title:label})
     }
     function tile(title,image,onClick,selected,key){
-      return btn(h(React.Fragment,null,h('span',{className:'tg-art',style:{backgroundImage:image?'url("'+image+'")':'none'}},selected&&h('b',null,mark('check'))),title),
+      return btn(h(React.Fragment,null,h('span',{className:image?'tg-art':'tg-art tg-reading',style:{backgroundImage:image?'url("'+image+'")':'none'}},selected&&h('b',null,mark('check'))),title),
         onClick,'tg-tile',{key,'aria-pressed':selected})
     }
     const changed=JSON.stringify([c.light,c.dark])!==JSON.stringify([presets[c.preset].light,presets[c.preset].dark])
@@ -84,12 +92,56 @@ function makePanel(api){
           h('div',{className:'tg-row'},'交互动效与指针高光',switcher('motion','交互动效与指针高光')),
           c.motion&&h('div',{className:'tg-row'},'动画速度',segments(tempos,c.speed,speed=>api.update({speed}),'动画速度'))),
         c.material!=='plain'?h(React.Fragment,null,
+          c.material==='liquid'&&slider('clarity','玻璃清透度'),
           slider('edge',c.material==='liquid'?'边缘折射':'边缘高光'),slider('blur','磨砂半径',' px'),
           slider('sidebar','侧栏透明度','%',wall==='photo'?28:80),slider('input','输入框透明度','%',wall==='photo'?21:85),
           slider('popup','菜单与弹窗透明度','%',wall==='photo'?25:62)):
-          h('p',null,'实色模式下，输入框、侧栏、菜单和弹窗均使用不透明底色。'),
+          h('p',null,'全局实色下仍可单独设置二级菜单和新会话按钮。'),
         slider('chat','聊天区透明度','%',wall==='photo'?18:35),
         h('p',null,wall==='photo'?'使用本地壁纸时会限制透明度，确保文字清晰。':'聊天区透明度在有消息的会话中生效。菜单和弹窗会额外虚化背后的文字。'))
+    }
+    function details(){
+      const variant=(label,key,opacity,max)=>h(React.Fragment,{key},
+        h('div',{className:'tg-row'},label,segments([['auto','跟随'],['liquid','液态玻璃'],['frost','磨砂'],['plain','实色']],c[key],v=>api.update({[key]:v}),label+'材质')),
+        resolveStyle(c,key)!=='plain'&&(key!=='subStyle'||c[key]!=='auto')&&slider(opacity,label+'透明度','%',max))
+      return h(React.Fragment,null,
+        variant('二级菜单','subStyle','subOpacity',wall==='photo'?25:75),
+        variant('新会话按钮','newStyle','newOpacity',wall==='photo'?28:90),
+        variant('发送按钮','sendStyle','sendOpacity',wall==='photo'?30:80),
+        h('p',null,'跟随全局材质时，二级菜单也同步菜单透明度。新会话仅调整侧栏按钮。'),
+        h('div',{className:'tg-row tg-divider'},'投影',switcher('shade','启用投影')),
+        c.shade&&h(React.Fragment,null,slider('shadePower','阴影浓度'),slider('shadeSize','模糊半径',' px'),slider('shadeY','垂直偏移',' px')),
+        h('p',null,'投影作用于菜单、弹窗、输入框和按钮。关闭后仍保留玻璃边缘的高光。'))
+    }
+    function library(){
+      const name=draft.trim()
+      const same=x=>JSON.stringify(parseConfig(c))===JSON.stringify(x.config)
+      const use=x=>{
+        if(x.config.wallpaper==='photo'&&!api.photo){showError('这套预设需要本地壁纸，请先选择图片。');return}
+        api.update(x.config);showError('');setPending(null)
+      }
+      const save=()=>{
+        if(!name)return
+        if(api.saved.some(x=>x.name===name))return setPending({name,action:'覆盖'})
+        if(api.saveLooks([...api.saved,{name,config:parseConfig(c)}])){nameLook('');setPending(null)}
+      }
+      const commit=()=>{
+        const next=pending.action==='删除'?api.saved.filter(x=>x.name!==pending.name):
+          api.saved.map(x=>x.name===pending.name?{name:x.name,config:parseConfig(c)}:x)
+        if(api.saveLooks(next)){setPending(null);nameLook('')}
+      }
+      return h(React.Fragment,null,
+        h('div',{className:'tg-tiles tg-looks'},looks.map(x=>tile(x.name,x.config.wallpaper==='none'?'':art[x.config.preset][mode],()=>use(x),same(x),x.name))),
+        h('div',{className:'tg-save'},
+          h('input',{type:'text',value:draft,maxLength:28,placeholder:'为当前外观命名','aria-label':'预设名称',onChange:e=>{nameLook(e.target.value);setPending(null)},onKeyDown:e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();save()}}}),
+          btn('保存当前预设',save,'tg-action',{disabled:!name})),
+        pending&&h('div',{className:'tg-confirm'},h('span',null,pending.action+'「'+pending.name+'」？'),
+          btn('取消',()=>setPending(null),'tg-link'),btn(pending.action,commit,'tg-action')),
+        api.saved.map(x=>h('div',{className:'tg-saved',key:x.name},
+          h('i',{style:{background:x.config[mode][1]}}),h('strong',null,x.name),
+          btn(same(x)?'已应用':'应用',()=>use(x),'tg-action',{disabled:same(x)}),
+          btn('删除',()=>setPending({name:x.name,action:'删除'}),'tg-link'))),
+        h('p',null,'保存明暗配色、材质、动效、阴影与壁纸设置。所有预设共享当前导入的本地图片。恢复默认不会删除预设。'))
     }
     function wallpaper(){
       async function upload(e){
@@ -120,8 +172,8 @@ function makePanel(api){
           h('div',{className:'tg-panorama',style:{backgroundImage:pic?'url("'+pic+'")':'none'}}),
           h('div',{className:'tg-lens-preview'},h('div',null,h('strong',null,preset,changed?' · 自定义':''),h('span',null,mode==='dark'?'深色':'浅色','  /  ',{liquid:'液态玻璃',frost:'磨砂',plain:'实色'}[c.material])),h('i',null,mark('arrow')))),
         h('div',{className:'tg-row tg-mode'},'外观',segments(modes,active,api.setMode,'DSH 外观')),
-        h(Track,{className:'tg-tabs',label:'主题选项',selection:tab},[['color','配色'],['glass','材质'],['wall','壁纸']].map(([k,title])=>btn(title,()=>select(k),'',{'aria-pressed':tab===k,key:k}))),
-        tab==='color'?colors():tab==='glass'?glass():wallpaper()
+        h(Track,{className:'tg-tabs',label:'主题选项',selection:tab},[['color','配色'],['glass','材质'],['details','局部与阴影'],['wall','壁纸'],['looks','预设']].map(([k,title])=>btn(title,()=>{select(k);setPending(null);showError('')},'',{'aria-pressed':tab===k,key:k}))),
+        ({color:colors,glass,wall:wallpaper,details,looks:library})[tab]()
       ):h('p',null,'正在使用 DSH 原生外观。重新开启即可恢复汐光。'))
   }
 }

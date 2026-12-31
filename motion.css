@@ -121,3 +121,97 @@ body[data-tg] [data-phase="active"] [data-tg-optic] > .tg-optic{
   mask:linear-gradient(to bottom,black,transparent 12px,transparent calc(100% - 12px),black),
        linear-gradient(to right,black,transparent 10px,transparent calc(100% - 10px),black)
 }
+/* A dismissed surface has no focus targets, menu roles or pointer capture. */
+/* The host keeps contextual menus mounted briefly. Don't fade twice. */
+body[data-tg-motion] [data-menu-material][data-menu-phase="dismiss"]>*{animation:none}
+.tg-exit-shade{position:fixed;inset:0;background:#05102136;pointer-events:none;z-index:2147483643}
+body[data-tg] .tg-exit{position:fixed;z-index:2147483644;pointer-events:none;isolation:isolate}
+.tg-exit,.tg-exit *{pointer-events:none!important;animation:none!important;transition:none!important}
+.tg-exit-glass,.tg-exit-light{
+  position:absolute;inset:0;overflow:hidden;border-radius:inherit;transform-origin:inherit
+}
+.tg-exit-glass{
+  background:linear-gradient(145deg,var(--tg-reflect),transparent 50%,var(--tg-bottom)),var(--tg-float);
+  backdrop-filter:var(--tg-vapor);box-shadow:var(--tg-bevel),var(--tg-float-shadow)
+}
+.tg-exit[data-kind=dialog] .tg-exit-glass{background-color:var(--tg-sheet)}
+.tg-exit-light{background:radial-gradient(ellipse at 50% 0,var(--tg-reflect),transparent 58%);box-shadow:inset 0 1px 2px var(--tg-rim),inset 0 -2px 8px var(--tg-prism)}
+.tg-exit-glass>.tg-optic{z-index:0;opacity:.85;mask:linear-gradient(black,transparent 12px,transparent calc(100% - 12px),black),linear-gradient(90deg,black,transparent 12px,transparent calc(100% - 12px),black)}
+body[data-tg] .tg-exit>.tg-exit-content{
+  position:absolute!important;inset:0!important;translate:none!important;transform-origin:inherit;
+  width:100%!important;height:100%!important;margin:0!important;background:transparent!important;box-shadow:none!important
+}
+.tg-exit[data-kind]:not([data-kind=dialog])>.tg-exit-content>[aria-hidden=true]:first-child{visibility:hidden}
+body[data-tg] :is([data-menu-material][data-submenu-layout],[data-menu-material][class*="_submenu"]),.tg-exit[data-kind=sub]{
+  --tg-float:var(--tg-sub-bg);--tg-float-shadow:var(--tg-lens-shadow),var(--tg-shadow)
+}
+body[data-tg-sub=liquid] :is([data-menu-material][data-submenu-layout],[data-menu-material][class*="_submenu"]),body[data-tg-sub=liquid] .tg-exit[data-kind=sub]{
+  --tg-bevel:var(--tg-lens-rim)
+}
+body:is([data-tg-sub=frost],[data-tg-sub=plain]) :is([data-menu-material][data-submenu-layout],[data-menu-material][class*="_submenu"])>[aria-hidden=true]:first-child,
+body:is([data-tg-sub=frost],[data-tg-sub=plain]) .tg-exit[data-kind=sub] .tg-exit-glass{
+  background:var(--tg-sub-bg);box-shadow:inset 0 0 0 1px var(--tg-rail-edge);backdrop-filter:var(--tg-local-blur)
+}
+body[data-tg-sub=plain] :is([data-submenu-layout],[data-menu-material][class*="_submenu"],.tg-exit[data-kind=sub]){--tg-local-blur:none}
+body:not([data-tg-sub=liquid]) :is([data-submenu-layout],[data-menu-material][class*="_submenu"])>[aria-hidden=true]:first-child::after{display:none}
+body[data-tg-sub=liquid] :is([data-submenu-layout],[data-menu-material][class*="_submenu"]){--tg-vapor:var(--tg-local-blur);--tg-reflect:var(--tg-local-light)}
+body[data-tg-new] [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar"] button[class*="_newSession"]{
+  background:var(--tg-new-bg);backdrop-filter:none;box-shadow:var(--tg-lens-shadow)
+}
+body[data-tg-new=frost] [data-slot=sidebar] button[class*="_newSession"]{backdrop-filter:var(--tg-local-blur)!important}
+body[data-tg-new=liquid] [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar"] button[class*="_newSession"]{
+  backdrop-filter:var(--tg-bend,var(--tg-local-blur));
+  background:radial-gradient(ellipse 45% 17px at var(--tg-x,23%) var(--tg-y,0%),var(--tg-local-light),transparent),radial-gradient(ellipse 45% 8px at 75% 100%,var(--tg-local-light),transparent),linear-gradient(135deg,var(--tg-reflect),transparent 48%,var(--tg-bottom)),var(--tg-new-bg);
+  box-shadow:var(--tg-lens-rim),var(--tg-lens-shadow)
+}
+body[data-tg-new] [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar"] button[class*="_newSession"]:hover{
+  border-color:var(--tg-edge);background-color:color-mix(in srgb,var(--tg-new-bg) 89%,var(--tg-accent))
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+  body[data-tg] [data-slot=sidebar] button[class*="_newSession"],body[data-tg] [data-menu-material][data-submenu-layout]>[aria-hidden=true]:first-child{background:var(--tg-layer)!important;backdrop-filter:none!important}
+}
+
+/* Let the moving lenses pick up the colour from the switch or slider below. */
+@media not (forced-colors:active){
+  body[data-tg=liquid] [role=dialog][data-shortcut-modal=settings],body[data-tg=liquid] .tg-exit[data-kind=dialog]{--tg-vapor:var(--tg-sheet-blur)}
+  body[data-tg=liquid] .tg-panel{
+    --tg-drop-face:linear-gradient(155deg,#ffffff7a,transparent 34%,#ffffff07 68%,#ffffff59);
+    --tg-drop-depth:inset 0 1px 1px #fffe,inset 1px 0 1px #ffffff70,inset -1px 0 1px #1b335442,inset 0 -2px 2px #ffffffb0,inset 0 0 5px #162e4b36;
+  }
+  body[data-tg=liquid] [data-conversation-variant=main] [data-composer-card] button[class$="_add"][aria-haspopup=listbox]{
+    border-radius:50%;corner-shape:round;
+    color:var(--tg-ink);background:linear-gradient(152deg,var(--tg-reflect),transparent 47%,var(--tg-bottom)),color-mix(in srgb,var(--tg-layer) 16%,transparent);
+    backdrop-filter:blur(1.2px) saturate(128%);
+    box-shadow:inset 0 1px 1px #ffffffc2,inset 0 -1px 1px #ffffff91,inset 0 0 3px var(--tg-rail-edge),var(--tg-lens-shadow)
+  }
+  body[data-tg=liquid] [data-composer-card] button[class$="_add"][aria-haspopup=listbox]:is(:hover,[aria-expanded=true]){
+    background-color:var(--tg-soft);outline:1px solid var(--tg-edge)
+  }
+  body[data-tg=liquid] .tg-panel .tg-lens-preview i{box-shadow:inset 0 1px 1px #fffa,var(--tg-lens-shadow)}
+  body[data-tg=liquid] .tg-panel .tg-switch{
+    width:48px;height:24px;flex-shrink:0;overflow:visible;background:transparent;box-shadow:none
+  }
+  body[data-tg=liquid] .tg-panel .tg-switch::before{
+    content:"";position:absolute;inset:4px 2px;border-radius:20px;background:color-mix(in srgb,var(--txt) 20%,var(--tg-layer));box-shadow:inset 0 1px 3px #0b1b3530
+  }
+  body[data-tg=liquid] .tg-panel .tg-switch[aria-checked=true]::before{background:var(--accent)}
+  body[data-tg=liquid] .tg-panel .tg-switch span{
+    top:1px;left:-1px;width:30px;height:22px;background:var(--tg-drop-face);
+    backdrop-filter:url("#tg-thumb-lens") saturate(135%);box-shadow:var(--tg-drop-depth),var(--tg-lens-shadow);
+    outline:1px solid var(--tg-rail-edge)
+  }
+  body[data-tg=liquid] .tg-panel .tg-switch[aria-checked=true] span{transform:translateX(20px)}
+  body[data-tg=liquid] .tg-panel .tg-slider input::-webkit-slider-runnable-track{height:6px}
+  body[data-tg=liquid] .tg-panel .tg-slider input::-webkit-slider-thumb{
+    width:30px;height:22px;margin-top:-8px;border:none;outline:1px solid var(--tg-rail-edge);
+    background:var(--tg-drop-face);backdrop-filter:url("#tg-thumb-lens") saturate(155%);
+    box-shadow:var(--tg-drop-depth),var(--tg-lens-shadow)
+  }
+  body[data-tg=liquid][data-tg-motion] .tg-panel .tg-slider input:active::-webkit-slider-thumb{transform:scale(1.12,1.08)}
+  body[data-tg=liquid][data-tg-motion] .tg-panel .tg-switch:active span{scale:1.12 1.08}
+}
+@media(prefers-reduced-transparency:reduce){
+  body[data-tg=liquid] [role=dialog][data-shortcut-modal=settings]{--tg-vapor:none}
+  body[data-tg=liquid] .tg-panel .tg-switch span{background:var(--tg-layer);backdrop-filter:none}
+  body[data-tg=liquid] .tg-panel .tg-slider input::-webkit-slider-thumb{background:var(--tg-layer);backdrop-filter:none}
+}

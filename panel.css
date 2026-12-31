@@ -69,3 +69,20 @@
   .tg-panel .tg-color input[type=text]{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.tg-panel .tg-btn,.tg-panel .tg-switch span{transition:none}}
+
+.tg-panel .tg-divider{border-top:1px solid var(--stroke);padding-top:14px}
+.tg-panel .tg-save,.tg-panel .tg-saved{display:flex;align-items:center;gap:10px;padding:10px 0}
+.tg-panel .tg-save{margin-top:12px}
+.tg-panel .tg-save input{flex:1;min-width:0;padding:9px 12px;background:var(--tg-tile);border:1px solid var(--stroke);border-radius:12px;color:var(--txt);font:inherit}
+.tg-panel .tg-save input:focus-visible{outline:2px solid var(--accent)}
+.tg-panel .tg-saved{border-top:1px solid var(--stroke)}
+.tg-panel .tg-saved strong{font-weight:500;flex:1;overflow-wrap:anywhere}
+.tg-panel .tg-saved i{width:13px;height:13px;border-radius:50%}
+.tg-panel .tg-save button:disabled{opacity:.56;cursor:default}
+@container tideglass (max-width:440px){
+  .tg-panel .tg-tabs{gap:12px;overflow-x:auto;white-space:nowrap}
+  .tg-panel .tg-row:has(.tg-segments){flex-wrap:wrap;gap:6px}
+  .tg-panel .tg-segments .tg-btn{padding-inline:6px}
+}
+.tg-panel .tg-looks .tg-reading{background-color:#dce3e8;display:grid;place-items:center}
+.tg-panel .tg-reading::before{content:"";width:54%;height:68%;border-radius:6px;background:linear-gradient(#59747d,#59747d) 20% 24%/38% 8% no-repeat,repeating-linear-gradient(#9cafb9 0 2px,transparent 2px 7px) center 72%/75% 39% no-repeat,#fcfdfc;box-shadow:0 2px 5px #12243724}

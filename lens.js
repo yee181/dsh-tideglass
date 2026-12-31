@@ -25,7 +25,9 @@ function lensMap(width,height,radius) {
   return canvas.toDataURL()
 }
 
-const lensSelector=[
+const subSelector='[data-submenu-layout],[data-menu-material][class*="_submenu"]'
+const newSelector='[data-slot="sidebar"] button[class*="_newSession"]'
+const lensSelector=[newSelector,
   '[data-conversation-variant="main"] [data-composer-card]', '.tg-lens-preview',
   '[data-menu-material="translucent"]','[role="dialog"][data-shortcut-modal="settings"]',
   '[role="presentation"] > [role="dialog"][aria-modal="true"][class*="_dialog"]'
@@ -42,6 +44,13 @@ function mountLens(){
   const svg=node(document.body,'svg',{width:0,height:0,'aria-hidden':'true'})
   svg.style.cssText='position:absolute;pointer-events:none;overflow:hidden'
   const defs=node(svg,'defs',{}), surfaces=new Map(), maps=new Map()
+  // Refract the live control track, never a screenshot of its surroundings.
+  const thumb=node(defs,'filter',{id:'tg-thumb-lens',x:0,y:0,width:30,height:22,filterUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'})
+  node(thumb,'feImage',{href:lensMap(30,22,11),width:30,height:22,preserveAspectRatio:'none',result:'map'})
+  const thumbBend=node(thumb,'feDisplacementMap',{in:'SourceGraphic',in2:'map',xChannelSelector:'R',yChannelSelector:'G',scale:10})
+  const send=node(defs,'filter',{id:'tg-send-lens',x:0,y:0,width:32,height:32,filterUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'})
+  node(send,'feImage',{href:lensMap(32,32,16),width:32,height:32,preserveAspectRatio:'none',result:'map'})
+  const sendBend=node(send,'feDisplacementMap',{in:'SourceGraphic',in2:'map',xChannelSelector:'R',yChannelSelector:'G',scale:10})
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const opaque=matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)')
   let serial=0,active=false,cfg,currentMode,wall
@@ -127,11 +136,14 @@ function mountLens(){
     }
     resize.observe(el)
   }
-  function attach(el){
-    if(surfaces.has(el)||!el.isConnected)return
+  function attach(el,initial=false){
+    if(surfaces.has(el)||!el.isConnected||el.closest(".tg-exit"))return
     const s={el,menu:el.hasAttribute('data-menu-material')}
     surfaces.set(el,s)
-    motion.attach(el)
+    motion.attach(el,initial===true)
+    const style=el.matches(subSelector)?resolveStyle(cfg,'subStyle'):el.matches(newSelector)?resolveStyle(cfg,'newStyle'):cfg.material
+    if(style!=='liquid'||!cfg.edge)return
+    if(el.matches(newSelector)){fallback(s);return}
     // WebGL already bends the edge. Use one native blur for the live centre
     // and reserve the SVG displacement texture for the fallback path.
     if(gpu.attach(el,()=>{resize.unobserve(el);fallback(s)}))resize.observe(el)
@@ -139,8 +151,7 @@ function mountLens(){
   }
   function detach(s){
     const {el}=s
-    gpu.detach(el)
-    motion.detach(el)
+    motion.detach(el,gpu.detach(el))
     clearTimeout(s.timer);reset(s)
     resize.unobserve(el)
     el.removeEventListener('pointermove',move)
@@ -160,15 +171,21 @@ function mountLens(){
     for(const s of surfaces.values())if(!s.el.isConnected)detach(s)
   })
   function update(next,mode=currentMode,image=wall){
+    const changed=cfg&&(next.material!==cfg.material||next.subStyle!==cfg.subStyle||next.newStyle!==cfg.newStyle||!!next.edge!==!!cfg.edge)
     cfg=next
+    if(cfg.enabled)for(const bend of [thumbBend,sendBend])bend.setAttribute("scale",String(cfg.edge*.14))
     currentMode=mode;wall=image
-    const on=cfg.enabled&&cfg.material==='liquid'&&cfg.edge>0&&!opaque.matches
+    const on=cfg.enabled&&!opaque.matches&&[cfg.material,cfg.subStyle,cfg.newStyle].includes('liquid')
     if(on)gpu.update(reduced.matches?{...cfg,motion:false}:cfg,mode,image)
     motion.update(cfg.enabled&&cfg.material==='liquid'&&cfg.motion&&!reduced.matches&&!opaque.matches,cfg.speed)
+    if(active&&on&&changed){
+      for(const s of surfaces.values())detach(s)
+      document.querySelectorAll(lensSelector).forEach(el=>attach(el,true))
+    }
     if(on!==active){
       active=on
       if(on){
-        document.querySelectorAll(lensSelector).forEach(attach)
+        document.querySelectorAll(lensSelector).forEach(el=>attach(el,true))
         watch.observe(document.body,{childList:true,subtree:true})
       }else{
         watch.disconnect()

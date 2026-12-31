@@ -56,8 +56,8 @@ function mountOptics(){
     }
     ctx.globalAlpha=1
     ctx.fillStyle=p.layer
-    const alpha=kind==='menu'?1-c.popup/100:1-c.input/100
-    ctx.globalAlpha=Math.max(c.wallpaper==='photo'? .79:.16,alpha)
+    const alpha=kind==='sub'?1-subTransparency(c)/100:kind==='menu'?1-c.popup/100:1-c.input/100
+    ctx.globalAlpha=c.wallpaper==='photo'?Math.max(.79,alpha):alpha*(1-.62*c.clarity/100)
     opaqueFill()
     ctx.restore()
   }
@@ -66,6 +66,7 @@ function mountOptics(){
     const menu=el.hasAttribute('data-menu-material')
     const preview=el.classList.contains('tg-lens-preview')
     const kind=menu?'menu':preview?'preview':'composer'
+    const paintKind=menu&&el.matches(subSelector)?'sub':kind
     const root=menu?el.firstElementChild:el
     if(!root||menu&&!root.matches('[aria-hidden="true"]'))return
     if(!renderer){
@@ -137,7 +138,8 @@ function mountOptics(){
         const r=parseFloat(getComputedStyle(el).borderTopLeftRadius)||22
         const e=config.edge/100,t=press.x,m=mouse.x
         const swell=menu?0:m*1.2+t*1.7
-        const unit=Math.min(h/120,.86),depth=Math.min(h*.335,menu?18:32)
+        const clear=config.clarity/100
+        const unit=Math.min(h/120,.86),depth=Math.min(h*.335,menu?18:32-clear*16)
         const tint=paletteNow
         const pointerX=clientX===undefined?0:clientX-box.left-w/2
         const pointerY=clientY===undefined?0:clientY-box.top-h/2
@@ -151,10 +153,10 @@ function mountOptics(){
         const back=(layer,_front,kept)=>{
           const key=[revision,origin.width,origin.height,origin.left-box.left,origin.top-box.top,w,h].join('|')
           if(kept&&backdropKey===key)return 'same'
-          paint(layer,box,origin,pad,kind)
+          paint(layer,box,origin,pad,paintKind)
           backdropKey=key
         }
-        const draw=(layer)=>paint(layer,box,origin,pad,kind)
+        const draw=(layer)=>paint(layer,box,origin,pad,paintKind)
         return {
           left:-pad-el.clientLeft,top:-pad-el.clientTop,width:w+2*pad,height:h+2*pad,
           cx:w/2+pad,cy:h/2+pad,hx:w/2+swell,hy:h/2+swell,bodyX:0,
@@ -162,14 +164,14 @@ function mountOptics(){
           shadow:0,shadowSoftness:16,shadowOffset:8,
           strength:e*(1.42+.22*m+.22*t),edgeClear:.4,color:color(tint.layer),surface:color(tint.base),
           borderAlpha:0,borderWidth:0,
-          tune:{rim:1.24,rimWidth:1.34,fresnel:1.55,inner:1.20,caustic:1.5,reflection:.9,
+          tune:{rim:1.24+.28*clear,rimWidth:1.34-.49*clear,fresnel:1.55,inner:1.20-.52*clear,caustic:1.5,reflection:.9,
             mirror:1.12,bendCurve:1.27,saturation:1.18},
           refraction:{
             front:false,paint:back,refract:54*e*(1+.25*t),magnify:.035+.025*m+.055*t,
             dispersion:.2,blurCenter:.25,blurEdge:1,frost:0,
-            blur:config.blur*.39,blurMix:.48,
-            bezel:{depth,bend:depth*(1.68+.2*m+.48*t)*e,zoom:1+.045*e+.024*m+.048*t,
-              split:.136,shine:.74}
+            blur:config.blur*.39*(1-.87*clear),blurMix:.48-.25*clear,
+            bezel:{depth,bend:depth*(1.68+.83*clear+.2*m+.48*t)*e,zoom:1+(.045-.032*clear)*e+.024*m+.048*t,
+              split:.136-.072*clear,shine:.74+.19*clear}
           },
           reflection:{height:h,paint:draw},
           glow:{x:pointerX,y:pointerY,r:122*(1+t*.65),amount:Math.max(0,.105*m+.21*t)},
@@ -193,6 +195,7 @@ function mountOptics(){
     view.gleam?.remove()
     el.removeAttribute('data-tg-optic')
     views.delete(el)
+    return view.canvas
   }
   function dispose(){
     for(const el of views.keys())detach(el)

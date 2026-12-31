@@ -108,11 +108,24 @@ body[data-tg] :is([role="dialog"][data-shortcut-modal="settings"],[role="present
   mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);
   mask-composite:exclude;
 }
-body[data-tg] [data-conversation-variant="main"] [data-composer-card] button[class*="_primary"]:not([data-sending]){
-  background:linear-gradient(150deg,var(--tg-accent),color-mix(in srgb,var(--tg-accent) 75%,var(--tg-ink)));
-  color:var(--tg-base);box-shadow:inset 0 1px 1px #fffa,0 2px 8px #0016341c;
+/* Only the send arrow. The stop square, continue icon and busy spinner stay native. */
+@media not (forced-colors:active){
+  body[data-tg-send] [data-conversation-variant="main"] [data-composer-card] button[class$="_primary"][aria-busy=false]:has(>svg:not([class])>path){
+    background:var(--tg-send-bg);color:var(--tg-send-ink);box-shadow:var(--tg-lens-shadow);
+    backdrop-filter:var(--tg-send-filter,none)
+  }
+  body[data-tg-send=frost]{--tg-send-filter:var(--tg-local-blur)}
+  body[data-tg-send=liquid]{--tg-send-filter:url("#tg-send-lens") saturate(135%)}
+  body[data-tg-send=liquid] [data-conversation-variant="main"] [data-composer-card] button[class$="_primary"][aria-busy=false]:has(>svg:not([class])>path){
+    background:radial-gradient(ellipse 78% 35% at 35% 0%,#ffffff80,transparent),linear-gradient(145deg,#ffffff24,transparent 52%,#ffffff38),var(--tg-send-bg);
+    box-shadow:var(--tg-lens-rim),var(--tg-lens-shadow)
+  }
+  body[data-tg-send] [data-composer-card] button[class$="_primary"][aria-busy=false]:has(>svg:not([class])>path):disabled{opacity:.68}
+  body[data-tg-send] [data-composer-card] button[class$="_primary"][aria-busy=false]:has(>svg:not([class])>path):hover:enabled{outline:1px solid var(--tg-edge)}
 }
-body[data-tg] [data-conversation-variant="main"] [data-composer-card] button[class*="_primary"]:disabled{opacity:.64}
+@media(prefers-reduced-transparency:reduce){
+  body[data-tg-send]{--tg-send-filter:none;--tg-send-bg:var(--tg-accent)!important;--tg-send-ink:var(--tg-base)!important}
+}
 body[data-tg] [data-conversation-variant="main"] [data-composer-card] [data-composer-placeholder]{color:var(--tg-secondary)}
 /* DSH mounts submenus in a separate portal. Reuse the MenuSurface material
    node and leave its anchors, focus, keyboard traversal and hit regions alone. */

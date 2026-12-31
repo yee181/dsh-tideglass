@@ -14,10 +14,14 @@ const speeds={
 const defaults = {
   preset:0, enabled:true, material:'liquid', wallpaper:'auto',
   light:[...presets[0].light], dark:[...presets[0].dark],
-  sidebar:42, input:66, popup:46, chat:18, blur:9, edge:78,
+  sidebar:42, input:66, clarity:65, popup:46, chat:18, blur:9, edge:78,
+  subStyle:'auto',newStyle:'auto',sendStyle:'auto',subOpacity:46,newOpacity:32,sendOpacity:32,
+  shade:true,shadePower:50,shadeSize:42,shadeY:14,
   wall:94, soften:0, posX:50, posY:50, zoom:100, motion:true, speed:'elegant'
 }
 const fields={
+  clarity:[0,100],
+  subOpacity:[0,75],newOpacity:[0,90],sendOpacity:[0,80],shadePower:[0,100],shadeSize:[0,80],shadeY:[-20,40],
   preset:[0,presets.length-1],sidebar:[0,80],input:[0,85],popup:[0,62],chat:[0,35],
   blur:[0,40],edge:[0,100],wall:[0,100],soften:[0,40],posX:[0,100],posY:[0,100],zoom:[100,220]
 }
@@ -27,7 +31,8 @@ function parseConfig(raw) {
   for(const [k,[min,max]] of Object.entries(fields)) {
     if(Number.isInteger(raw?.[k])) c[k]=Math.max(min,Math.min(max,raw[k]))
   }
-  for(const k of ['enabled','motion']) if(typeof raw?.[k]==='boolean') c[k]=raw[k]
+  for(const k of ['enabled','motion','shade']) if(typeof raw?.[k]==='boolean') c[k]=raw[k]
+  for(const k of ['subStyle','newStyle','sendStyle'])if(['auto','plain','frost','liquid'].includes(raw?.[k]))c[k]=raw[k]
   if(typeof raw?.speed==='string'&&Object.hasOwn(speeds,raw.speed)) c.speed=raw.speed
   if(['liquid','frost','plain'].includes(raw?.material)) c.material=raw.material
   if(['auto','photo','none','0','1','2','3'].includes(raw?.wallpaper)) c.wallpaper=raw.wallpaper
@@ -37,6 +42,8 @@ function parseConfig(raw) {
   }
   return c
 }
+const resolveStyle=(cfg,key)=>cfg[key]==='auto'?cfg.material:cfg[key]
+const subTransparency=c=>Math.min(c.subStyle==='auto'?c.popup:c.subOpacity,c.wallpaper==='photo'?25:75)
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))
 function mix(a,b,t) {
   const v=rgb(b)

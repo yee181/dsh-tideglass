@@ -1,4 +1,5 @@
 const PREF=ID+':prefs:1', PHOTO=ID+':photo:1'
+const SAVED=ID+':looks:1'
 const photoPattern=/^data:image\/(webp|png);base64,[a-zA-Z0-9+/=]+$/
 async function readPhoto(file) {
   if(!/^image\/(png|jpeg|webp|avif)$/.test(file.type))throw Error('请使用 JPG、PNG、WebP 或 AVIF 图片')
@@ -28,14 +29,40 @@ function material(c,mode) {
   const w=c.wallpaper==='photo', near='#ffffff'
   const shadow=dark?'#000919':'#193758'
   const glassOpacity=f=>glass?1-f/100:1
-  const veil=glassOpacity(c.input)
+  const clarity=liquid?c.clarity/100:0
+  const veil=glassOpacity(c.input)*(1-.45*clarity)
   const guard=w ? 0.79:.56
   const fog=glass?'blur('+c.blur+'px) saturate(142%)':'none'
-  const popup=glassOpacity(Math.min(c.popup,w?25:62))
-  const vapor=glass?'blur('+Math.max(14,c.blur+6)+'px) saturate(165%)':'none'
+  const popup=glassOpacity(Math.min(c.popup,w?25:62))*(1-(w?0:.25*clarity))
+  const vapor=glass?'blur('+Math.max(14,c.blur+6-clarity*4)+'px) saturate(165%)':'none'
   const depth=dark ? 0.30:.14
+  const shadowFor=(scale,opacity)=>{
+    if(!c.shade||!c.shadePower)return '0 0 0 transparent'
+    const y=Math.round(c.shadeY*scale),blur=Math.round(c.shadeSize*scale)
+    const strength=Math.min(.9,opacity*c.shadePower/50)
+    return '0 '+y+'px '+blur+'px '+(-Math.round(blur*.19))+'px '+alpha(shadow,strength)+
+      ',0 '+Math.round(y*.16)+'px '+Math.round(blur*.2)+'px '+alpha(shadow,strength*.42)
+  }
+  // Small lenses cast a narrow contact shadow and a wider penumbra.
+  const lensShadow=()=>{
+    if(!c.shade||!c.shadePower)return '0 0 0 transparent'
+    const t=c.shadePower/50
+    const cast=(y,blur,spread,strength)=>
+      '0 '+(c.shadeY*y).toFixed(2)+'px '+(c.shadeSize*blur).toFixed(2)+'px '+(-c.shadeSize*spread).toFixed(2)+'px '+alpha(dark?'#02050d':'#263140',t*strength)
+    return cast(.09,.075,.022,dark?.27:.16)+','+cast(.38,.28,.065,dark?.30:.155)
+  }
+  const sub=resolveStyle(c,'subStyle'),fresh=resolveStyle(c,'newStyle'),send=resolveStyle(c,'sendStyle')
+  const newFill=fresh==='plain'?1:1-Math.min(c.newOpacity,w?28:90)/100
+  const sendTransparency=send==='plain'?0:Math.min(c.sendOpacity,w?30:80)
   const bevel='inset 0 1px 1px '+alpha(near,e*.74)+',inset 1px 0 2px '+alpha(near,e*.32)+',inset 0 -4px 6px -3px '+alpha(near,e*.64)+',inset -2px 0 6px '+alpha(accent,e*.15)+',inset 0 0 16px 1px '+alpha(near,e*(dark ? 0.16:.50))+',inset 0 -9px 11px -11px '+alpha(shadow,e*.65)
   return {
+    'sub-bg':alpha(layer,sub==='plain'?1:1-subTransparency(c)/100),
+    'new-bg':alpha(layer,newFill*(fresh==='liquid'&&!w?1-.72*c.clarity/100:1)),
+    'send-bg':alpha(accent,1-sendTransparency/100),
+    'send-ink':sendTransparency>48?ink:base,
+    'lens-rim':'inset 0 1px 1px '+alpha(near,.16+c.edge*.007)+',inset 0 -1px 1px '+alpha(near,.12+c.edge*.005)+',inset 0 0 4px '+alpha(ink,.13),
+    'local-blur':'blur('+c.blur+'px) saturate(145%)',
+    'local-light':alpha(near,(dark?.18:.53)*c.edge/100),
     pace:c.motion?speeds[c.speed].duration:0,
     'wall-opacity':c.wall/100, 'soften':c.soften?'blur('+c.soften+'px)':'none',
     'bleed':(-c.soften*2)+'px','position':c.posX+'% '+c.posY+'%',zoom:c.zoom/100,
@@ -45,16 +72,18 @@ function material(c,mode) {
     page:alpha(base,glass?(w ? 0.89:.64):1),
     shield:alpha(base,w ? 0.90:.52),'photo-veil':w?alpha(base,dark ? 0.39:.34):'transparent',
     input:alpha(layer,Math.max(w?guard:.15,veil)),button:alpha(layer,w ? 0.93:.68),
+    'sheet-blur':glass?'blur('+Math.max(22,c.blur+7)+'px) saturate(150%)':'none',
     radius:(liquid?28:glass?20:16)+'px',fog,bevel,vapor,
     float:alpha(layer,popup),sheet:alpha(layer,popup+(1-popup)*.16),
     tile:alpha(layer,glass ? 0.47:1),prism:alpha(accent,(dark ? 0.17:.10)*e),
-    'float-shadow':'0 20px 46px -10px '+alpha(shadow,dark ? 0.55:.24)+',0 3px 9px '+alpha(shadow,depth*.55)+',0 0 0 1px '+alpha(ink,.095),
+    'float-shadow':shadowFor(1.16,dark?.55:.24)+',0 0 0 1px '+alpha(ink,.095),
     width:(1+e*.65)+'px',
     edge:alpha(accent,.26+e*.43),rim:alpha(near,.15+e*.85),glint:alpha(dark?accent:near,e*.54),
-    gleam:alpha(near,(dark ? 0.17:.61)*e),reflect:alpha(near,(dark ? 0.14:.59)*e),
+    gleam:alpha(near,(dark ? 0.17:.61)*e*(1-.42*clarity)),reflect:alpha(near,(dark ? 0.14:.59)*e*(1-.64*clarity)),
     bottom:alpha(accent,(dark ? 0.075:.08)*e),
-    shadow:'0 14px 42px -9px '+alpha(shadow,depth)+',0 2px 8px '+alpha(shadow,depth*.56)+',0 0 0 1px '+alpha(ink,.09),
-    'key-shadow':'inset 0 1px 0 '+alpha(near,e*.48)+',0 3px 10px '+alpha(shadow,depth*.44)
+    shadow:shadowFor(1,depth)+',0 0 0 1px '+alpha(ink,.09),
+    'lens-shadow':lensShadow(),
+    'key-shadow':'inset 0 1px 0 '+alpha(near,e*.48)+','+shadowFor(.28,depth*.55)
   }
 }
 
@@ -62,6 +91,14 @@ function apply(ctx) {
   if(typeof document==='undefined')return
   let cfg=parseConfig(null), photo='', warning='', disposed=false, removePalette, prevColors=''
   const listeners=new Set()
+  let saved=[]
+  function loadLooks(){
+    try{
+      const list=JSON.parse(localStorage.getItem(SAVED)||'[]')
+      saved=list.filter(x=>typeof x?.name==='string'&&x.name.trim()&&x.config)
+        .map(x=>({name:x.name,config:parseConfig(x.config)}))
+    }catch{warning='无法读取已保存的预设。'}
+  }
   let version=0, paintId=0, cachedImage=''
   const body=document.body
   const style=document.createElement('style')
@@ -80,6 +117,12 @@ function apply(ctx) {
   }
   function notify(){version++;for(const fn of listeners)fn()}
   const api={
+    get saved(){return saved},
+    saveLooks(list){
+      try{localStorage.setItem(SAVED,JSON.stringify(list))}
+      catch{warning='本地存储空间不足，预设未保存。';notify();return false}
+      saved=list;warning='';notify();return true
+    },
     get cfg(){return cfg}, get photo(){return photo},get warning(){return warning},
     get snapshot(){return ctx.theme.getTheme()},
     get mode(){return ctx.theme.getTheme().active.colorScheme},
@@ -120,6 +163,9 @@ function apply(ctx) {
   function release(){
     lens.update({...cfg,enabled:false})
     body.removeAttribute('data-tg')
+    body.removeAttribute('data-tg-sub')
+    body.removeAttribute('data-tg-new')
+    body.removeAttribute('data-tg-send')
     for(const k of vars)body.style.removeProperty(k)
     vars.clear();cachedImage='';prevColors='';backdrop.textContent=''
     const old=removePalette;removePalette=null;old?.()
@@ -145,16 +191,20 @@ function apply(ctx) {
     }
     for(const [k,v] of Object.entries(material(cfg,prevMode)))setVar(k,v)
     body.setAttribute('data-tg',cfg.material)
+    body.dataset.tgSub=resolveStyle(cfg,'subStyle')
+    body.dataset.tgNew=resolveStyle(cfg,'newStyle')
+    body.dataset.tgSend=resolveStyle(cfg,'sendStyle')
     lens.update(cfg,prevMode,image)
   }
   function schedule(){
     if(!disposed&&!paintId)paintId=requestAnimationFrame(paint)
   }
   function sync(event){
+    if(event.key===null||event.key===SAVED){loadLooks();notify()}
     if(event.key!==null&&event.key!==PREF&&event.key!==PHOTO)return
     read();notify();schedule()
   }
-  read()
+  read();loadLooks()
   ctx.effect(()=>{
     document.head.append(style,backdrop)
     window.addEventListener('storage',sync)
