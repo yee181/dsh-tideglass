@@ -1,6 +1,6 @@
 {
   "name": "dsh-tideglass",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "license": "MIT",
   "description": "汐光 · 液态玻璃、双调色板和本地壁纸，适配 DeepSeek Harness 桌面端。",
   "type": "module",

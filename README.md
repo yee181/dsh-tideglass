@@ -2,15 +2,23 @@
 
 为 DeepSeek Harness 桌面端设计的液态玻璃主题。四组明暗配色，八张内置壁纸，支持菜单折射、指针高光与三档动效。
 
-![潮汐深色模式下的新会话界面](docs/tideglass-dark.png)
+**[下载汐光 1.4.4](https://github.com/yee181/dsh-tideglass/releases/download/v1.4.4/dsh-tideglass-1.4.4.tgz)** · [安装说明](#安装-144) · [更新记录](https://github.com/yee181/dsh-tideglass/releases)
 
-## 安装 1.4.3
+![潮汐深色模式下的新会话界面](docs/home-144.png)
 
-1. 从 [GitHub Releases](https://github.com/yee181/dsh-tideglass/releases/tag/v1.4.3) 下载 [dsh-tideglass-1.4.3.tgz](https://github.com/yee181/dsh-tideglass/releases/download/v1.4.3/dsh-tideglass-1.4.3.tgz)，放到固定目录，无需解压。
+| 配色与新版开关 | 局部材质与投影 | 浅色模式下的预设 |
+| :---: | :---: | :---: |
+| [![配色](docs/panel-144.png)](docs/panel-144.png) | [![局部与阴影](docs/details-144.png)](docs/details-144.png) | [![预设](docs/looks-144.png)](docs/looks-144.png) |
+
+## 安装 1.4.4
+
+1. 从 [GitHub Releases](https://github.com/yee181/dsh-tideglass/releases/tag/v1.4.4) 下载 [dsh-tideglass-1.4.4.tgz](https://github.com/yee181/dsh-tideglass/releases/download/v1.4.4/dsh-tideglass-1.4.4.tgz)，放到固定目录，无需解压。
 2. 停用其他主题插件，在 DSH 插件管理器中添加本地包，选择刚才的文件并启用。请保留这个文件，当前配置可能仍会引用它。
 3. 打开「设置 → 汐光」，选择配色和材质。要恢复原生外观，关闭汐光页面右上角的开关即可。
 
-已适配 Windows 上的 DeepSeek Harness 0.4.0-rc.2。浅色、深色和跟随系统与 DSH 通用设置同步。
+**仅在 Windows 版 DeepSeek Harness 0.4.0-rc.2 上进行过实机测试，其他版本需自行验证。**
+
+浅色、深色和跟随系统与 DSH 通用设置同步。
 
 ## 默认外观与插件兼容性
 
@@ -43,6 +51,6 @@
 
 主机版本参考 [主题运行时](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.4.0-rc.2/packages/client/ui-theme/src/client/index.ts)、[主题呈现器](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.4.0-rc.2/packages/client/ui-layout/src/client/theme-presenter.ts) 和 [设置扩展](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.4.0-rc.2/packages/client/ui-settings/README.zh.md)。
 
-使用 Node 24 或更新版本运行 `node build.mjs <暂存目录>/package`，再从暂存目录运行 `tar -czf dsh-tideglass-1.4.3.tgz package`。把 tgz 保存在固定位置后，通过 DSH 插件管理器添加本地包。不要移除仍被 profile 引用的 tgz。无需编译 CSS 或联网下载任何依赖。仅在重新绘制内置壁纸时需要 Playwright 和 Chromium，设置 BROWSER_EXE 后运行 `node art-build.cjs`。
+使用 Node 24 或更新版本运行 `node build.mjs <暂存目录>/package`，再从暂存目录运行 `tar -czf dsh-tideglass-1.4.4.tgz package`。把 tgz 保存在固定位置后，通过 DSH 插件管理器添加本地包。不要移除仍被 profile 引用的 tgz。无需编译 CSS 或联网下载任何依赖。仅在重新绘制内置壁纸时需要 Playwright 和 Chromium，设置 BROWSER_EXE 后运行 `node art-build.cjs`。
 
 本项目使用 [MIT 许可证](LICENSE)。第三方组件的署名与许可见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。

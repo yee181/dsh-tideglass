@@ -15,10 +15,25 @@
 .tg-panel .tg-btn:hover{background:var(--hover)}
 .tg-panel .tg-btn:disabled{opacity:.5;cursor:progress}
 .tg-panel :is(button,input):focus-visible,.tg-panel .tg-color:focus-within{outline:2px solid var(--accent);outline-offset:2px}
-.tg-panel .tg-switch{corner-shape:round;position:relative;border-radius:99px;min-height:0;height:22px;width:38px;box-shadow:inset 0 0 0 1px var(--stroke);background:var(--active);padding:0}
-.tg-panel .tg-switch span{corner-shape:round;position:absolute;left:3px;top:3px;width:16px;height:16px;background:var(--txt);border-radius:50%;box-shadow:0 1px 3px #0002;transition:transform calc(200ms * var(--tg-pace,0))}
-.tg-panel .tg-switch[aria-checked=true]{background:var(--accent)}
-.tg-panel .tg-switch[aria-checked=true] span{transform:translateX(16px);background:var(--tg-base,#fff)}
+.tg-panel .tg-btn.tg-switch{
+  position:relative;flex:0 0 46px;width:46px;height:32px;padding:0;background:transparent;corner-shape:round;border-radius:16px
+}
+.tg-panel .tg-switch::before{
+  content:"";position:absolute;inset:3px 0;border-radius:99px;corner-shape:round;
+  background:linear-gradient(#ffffff17,transparent),color-mix(in srgb,var(--txt) 24%,transparent);
+  box-shadow:inset 0 1px 3px #07142b22,inset 0 0 0 1px var(--stroke);
+  transition:background-color calc(230ms * var(--tg-pace,0)) ease
+}
+.tg-panel .tg-switch[aria-checked=true]::before{background-color:color-mix(in srgb,var(--accent) 85%,#203369)}
+.tg-panel .tg-switch span{
+  position:absolute;left:3px;top:6px;width:20px;height:20px;border-radius:50%;corner-shape:round;
+  background:linear-gradient(155deg,#fff 20%,#f2f6fc 85%);box-shadow:inset 0 1px 1px white,inset 0 -1px 1px #1c396521,var(--tg-lens-shadow,0 1px 3px #00193342)
+}
+.tg-panel .tg-switch[aria-checked=true] span{transform:translateX(20px)}
+@media(forced-colors:active){
+  .tg-panel .tg-switch::before{border:1px solid ButtonText}
+  .tg-panel .tg-switch span{background:ButtonText}
+}
 .tg-panel .tg-preview{height:144px;border-radius:20px;background:var(--tg-base);position:relative;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1px var(--stroke)}
 .tg-panel .tg-panorama{position:absolute;inset:var(--tg-bleed);background-position:var(--tg-position);background-size:cover;opacity:var(--tg-wall-opacity);filter:var(--tg-soften);transform:scale(var(--tg-zoom));transform-origin:var(--tg-position)}
 .tg-panel .tg-lens-preview{display:flex;align-items:center;justify-content:space-between;position:relative;width:min(65%,278px);min-width:184px;padding:14px 17px 14px 21px;box-shadow:var(--tg-shadow),var(--tg-bevel);border-radius:var(--tg-radius);corner-shape:round;backdrop-filter:var(--tg-bend,var(--tg-fog));background:radial-gradient(ellipse 100px 70px at var(--tg-x,12%) var(--tg-y,-4%),var(--tg-gleam),transparent),linear-gradient(145deg,var(--tg-reflect),transparent),var(--tg-input)}

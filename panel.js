@@ -174,6 +174,7 @@ function makePanel(api){
         h('div',{className:'tg-row tg-mode'},'外观',segments(modes,active,api.setMode,'DSH 外观')),
         h(Track,{className:'tg-tabs',label:'主题选项',selection:tab},[['color','配色'],['glass','材质'],['details','局部与阴影'],['wall','壁纸'],['looks','预设']].map(([k,title])=>btn(title,()=>{select(k);setPending(null);showError('')},'',{'aria-pressed':tab===k,key:k}))),
         ({color:colors,glass,wall:wallpaper,details,looks:library})[tab]()
-      ):h('p',null,'正在使用 DSH 原生外观。重新开启即可恢复汐光。'))
+      ):h('p',null,'正在使用 DSH 原生外观。重新开启即可恢复汐光。'),
+      h('p',null,'仅在 Windows 版 DSH 0.4.0-rc.2 上进行过实机测试，其他版本需自行验证。'))
   }
 }
