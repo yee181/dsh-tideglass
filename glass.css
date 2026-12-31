@@ -1,0 +1,199 @@
+/* Only the frame owns the wallpaper. Leave the host's drag strip, fixed
+   caption buttons, scroll areas and menu portal coordinates intact. */
+body[data-tg] [data-plugin="@deepseek-ai/dsh-client-ui-layout"][data-slot="root"] > div:has(> [data-shell-bottom]){
+  background:var(--tg-base);
+  isolation:isolate;
+}
+body[data-tg] [data-slot="root"] > div:has(> [data-shell-bottom])::after{
+  content:"";position:absolute;inset:var(--tg-bleed,0);z-index:-2;pointer-events:none;
+  background-position:var(--tg-position,center);
+  background-repeat:no-repeat;background-size:cover;
+  transform:scale(var(--tg-zoom,1)); transform-origin:var(--tg-position,center);
+  opacity:var(--tg-wall-opacity);filter:var(--tg-soften,none);
+}
+html[data-windows-titlebar] body[data-tg] [data-slot="root"] > div:has(> [data-shell-bottom])::before{
+  background:linear-gradient(110deg,color-mix(in srgb,var(--tg-side) 92%,transparent),color-mix(in srgb,var(--tg-base) 86%,transparent));
+  box-shadow:inset 0 -1px var(--dsw-alias-border-l1)
+}
+/* A filter on .sidebarCol would trap the fixed toggle inside a zero-width
+   clipping box on Windows. Only the decorative background may filter pixels. */
+body[data-tg] [data-slot="root"] > div > div:has(> [data-slot="sidebar"]){
+  background:transparent;border-right-color:transparent;
+}
+body[data-tg] [data-slot="root"] > div:not([data-sidebar-drawer]) > div:has(> [data-slot="sidebar"]){
+  position:relative
+}
+body[data-tg] [data-slot="root"] > div > div:has(> [data-slot="sidebar"])::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(162deg,var(--tg-reflect),transparent 38%,var(--tg-bottom)),var(--tg-rail);
+  box-shadow:inset -1px 0 var(--tg-rail-edge),inset -6px 0 14px -14px var(--tg-rim);
+  backdrop-filter:var(--tg-fog)
+}
+body[data-tg] [data-slot="root"] > [data-sidebar-drawer] > div:has(> [data-slot="sidebar"])::before{
+  background-color:var(--tg-float)
+}
+body[data-tg] [data-plugin="@deepseek-ai/dsh-client-ui-sidebar"][data-slot="sidebar"] > div{
+  background:transparent;
+  --dsw-specific-sidebar-fill:transparent
+}
+body[data-tg] [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar"] button[class*="_newSession"]{
+  border-radius:16px;corner-shape:round;
+  background:linear-gradient(135deg,var(--tg-reflect),transparent 54%,var(--tg-bottom)),var(--tg-button);
+  border-color:var(--tg-rail-edge);font-weight:550;
+  box-shadow:var(--tg-key-shadow);
+  transition:background-color calc(180ms * var(--tg-pace,0)),box-shadow calc(180ms * var(--tg-pace,0))
+}
+body[data-tg] [data-slot="root"] > div:not([data-sidebar-collapsed]) [data-slot="sidebar"] button[class*="_newSession"]:hover{
+  background-color:var(--tg-soft);box-shadow:var(--tg-key-shadow),0 0 0 1px var(--tg-edge)
+}
+html[data-windows-titlebar] body[data-tg] :is([data-sidebar-toggle],[data-sidebar-opener],[data-sidebar-collapsed] [data-slot="sidebar"] button[class*="_newSession"]){
+  border-radius:9px;color:var(--tg-ink);background:linear-gradient(145deg,var(--tg-reflect),transparent),var(--tg-button);
+  box-shadow:inset 0 0 0 1px var(--tg-rail-edge),var(--tg-key-shadow)
+}
+html[data-windows-titlebar] body[data-tg] :is([data-sidebar-toggle],[data-sidebar-opener],[data-sidebar-collapsed] [data-slot="sidebar"] button[class*="_newSession"]):hover{
+  background-color:var(--tg-soft);box-shadow:inset 0 0 0 1px var(--tg-edge),var(--tg-key-shadow)
+}
+body[data-tg] [data-sidebar-scrollport] [data-row-key][class*="_selected"]{
+  background:linear-gradient(102deg,color-mix(in srgb,var(--tg-accent) 18%,transparent),color-mix(in srgb,var(--tg-accent) 8%,transparent));
+  background-clip:padding-box;border-radius:13px
+}
+body[data-tg] [data-slot="root"] > div > [class$="_centerCol"]:has([data-slot="main.conversation"]){background:transparent}
+body[data-tg] [data-slot="main.conversation"] > [data-phase]{
+  background:var(--tg-chat);
+}
+body[data-tg] [data-slot="main.conversation"] > [data-phase="hero"]{
+  background:radial-gradient(ellipse 58% 43% at 50% 48%,var(--tg-shield),transparent 100%),var(--tg-photo-veil);
+}
+body[data-tg] [data-slot="main.conversation"] > [data-phase="active"] > header{
+  background:linear-gradient(var(--tg-bar),transparent)
+}
+body[data-tg] [data-slot="conversation.hero.frame"] [class$="_headline"]{
+  font-size:clamp(23px,2.35vw,34px);font-weight:550;line-height:1.28;
+  letter-spacing:.04em;margin-bottom:12px;text-shadow:0 2px 14px var(--tg-shield);
+}
+body[data-tg] [data-slot="conversation.hero.frame"] [class$="_previewBadge"]{
+  letter-spacing:0;color:var(--tg-accent);background:var(--tg-button);
+  border-color:var(--tg-rail-edge);text-shadow:none
+}
+body[data-tg] [data-content-phase="hero"] [class$="_heroWorkspaceRow"]{
+  color:var(--tg-ink);--dsw-alias-label-secondary:var(--tg-ink)
+}
+body[data-tg] [data-conversation-variant="main"] [data-composer-card]{
+  isolation:isolate;
+  background:transparent;corner-shape:round;border-radius:var(--tg-radius);
+  box-shadow:var(--tg-shadow);
+  transition:box-shadow calc(200ms * var(--tg-pace,0)) ease;
+}
+body[data-tg] [data-conversation-variant="main"] [data-composer-card]:focus-within{
+  box-shadow:var(--tg-shadow),0 0 0 1px var(--tg-edge),0 0 22px color-mix(in srgb,var(--tg-accent) 12%,transparent)
+}
+body[data-tg] [data-conversation-variant="main"] [data-composer-card]::before{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;corner-shape:round;
+  z-index:-1;background:
+    radial-gradient(ellipse 168px 97px at var(--tg-x,15%) var(--tg-y,-10%),var(--tg-gleam),transparent),
+    radial-gradient(ellipse 45% 13px at 76% 102%,var(--tg-prism),transparent),
+    linear-gradient(158deg,var(--tg-reflect),transparent 46%,var(--tg-bottom)),var(--tg-input);
+  backdrop-filter:var(--tg-bend,var(--tg-fog));
+  box-shadow:var(--tg-bevel)
+}
+body[data-tg] [data-conversation-variant="main"] [data-composer-card]::after,
+body[data-tg] [data-menu-material="translucent"] > [aria-hidden="true"]:first-child::after,
+body[data-tg] :is([role="dialog"][data-shortcut-modal="settings"],[role="presentation"] > [role="dialog"][aria-modal="true"][class*="_dialog"])::after,
+.tg-lens-preview::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;corner-shape:round;
+  padding:var(--tg-width);background:
+    radial-gradient(ellipse 98px 64px at var(--tg-x,12%) var(--tg-y,-6%),var(--tg-rim),transparent),
+    radial-gradient(ellipse 84px 38px at calc(100% - var(--tg-x,18%)) 100%,var(--tg-rim),transparent),
+    linear-gradient(127deg,var(--tg-rim),var(--tg-rail-edge) 25%,var(--tg-glint) 52%,var(--tg-rail-edge) 74%,var(--tg-rim));
+  mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);
+  mask-composite:exclude;
+}
+body[data-tg] [data-conversation-variant="main"] [data-composer-card] button[class*="_primary"]:not([data-sending]){
+  background:linear-gradient(150deg,var(--tg-accent),color-mix(in srgb,var(--tg-accent) 75%,var(--tg-ink)));
+  color:var(--tg-base);box-shadow:inset 0 1px 1px #fffa,0 2px 8px #0016341c;
+}
+body[data-tg] [data-conversation-variant="main"] [data-composer-card] button[class*="_primary"]:disabled{opacity:.64}
+body[data-tg] [data-conversation-variant="main"] [data-composer-card] [data-composer-placeholder]{color:var(--tg-secondary)}
+/* DSH mounts submenus in a separate portal. Reuse the MenuSurface material
+   node and leave its anchors, focus, keyboard traversal and hit regions alone. */
+body[data-tg] [data-menu-material="translucent"],
+body[data-tg] :is([role="dialog"][data-shortcut-modal="settings"],[role="presentation"] > [role="dialog"][aria-modal="true"][class*="_dialog"]){
+  --tg-bend:initial;--tg-x:initial;--tg-y:initial;
+  background:transparent;box-shadow:var(--tg-float-shadow);corner-shape:round
+}
+body[data-tg] [data-menu-material="translucent"]{
+  border-radius:18px;corner-shape:round
+}
+body[data-tg] [data-menu-material="translucent"][class*="_compact"]{border-radius:13px}
+body[data-tg] [data-menu-material="translucent"] > [aria-hidden="true"]:first-child,
+body[data-tg] :is([role="dialog"][data-shortcut-modal="settings"],[role="presentation"] > [role="dialog"][aria-modal="true"][class*="_dialog"])::before{
+  background:
+    radial-gradient(ellipse 150px 94px at var(--tg-x,10%) var(--tg-y,-2%),var(--tg-gleam),transparent),
+    radial-gradient(ellipse 70% 11px at 65% 102%,var(--tg-prism),transparent),
+    linear-gradient(149deg,var(--tg-reflect),transparent 42%,transparent 62%,var(--tg-bottom)),var(--tg-float);
+  backdrop-filter:var(--tg-bend,var(--tg-vapor));
+  box-shadow:var(--tg-bevel);border-radius:inherit;corner-shape:round
+}
+body[data-tg] :is([role="dialog"][data-shortcut-modal="settings"],[role="presentation"] > [role="dialog"][aria-modal="true"][class*="_dialog"])::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-color:var(--tg-sheet)
+}
+body[data-tg] [role="dialog"][data-shortcut-modal="settings"] > nav [aria-current="true"],
+body[data-tg] [data-menu-material] :is([role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"]):is(:hover,:focus-visible,[aria-expanded="true"]):not(:disabled,[aria-disabled="true"],[class*="_danger"]),
+body[data-tg] [data-trigger-menu] [role="option"][aria-selected="true"]{
+  background:linear-gradient(115deg,var(--tg-reflect),transparent 75%),var(--dsw-alias-interactive-bg-active);
+  box-shadow:inset 0 1px var(--tg-rail-edge),inset 0 -1px var(--tg-rail-edge),0 1px 4px #071c3610
+}
+body[data-tg] [data-menu-material] [role="menuitem"]:focus-visible{
+  outline:1px solid var(--tg-edge);outline-offset:-1px
+}
+body[data-tg] [role="tooltip"][data-side]{
+  color:var(--tg-ink);background:var(--tg-sheet);backdrop-filter:var(--tg-vapor);
+  border-radius:10px;box-shadow:var(--tg-key-shadow),0 0 0 1px var(--tg-rail-edge)
+}
+body[data-tg] [data-shortcut-modal="settings"] [data-plugin="@deepseek-ai/dsh-client-ui-settings-general"] [class$="_card"],
+body[data-tg] [data-sidebar-right-guide] :is([data-sidebar-right-guide-entry],[class$="_entry"]){
+  background:linear-gradient(150deg,var(--tg-reflect),transparent 55%),var(--tg-tile);
+  box-shadow:inset 0 1px 0 var(--tg-rail-edge),0 2px 8px #071c360a
+}
+body[data-tg] [data-rightbar-col] [data-dockkit-pane]:has([data-sidebar-right-guide]){
+  background:linear-gradient(138deg,var(--tg-reflect),transparent 53%),var(--tg-chat)
+}
+body[data-tg] [data-rightbar-col] [data-dockkit-strip]{
+  background:linear-gradient(168deg,var(--tg-reflect),transparent),var(--tg-tile);
+  box-shadow:inset 0 -1px var(--tg-rail-edge)
+}
+body[data-tg] [data-sidebar-right-guide] :is([data-sidebar-right-guide-entry],[class$="_entry"]):hover{background-color:var(--tg-soft)}
+/* Secondary pages own their own scroll and drag regions. Tint their existing
+   surfaces instead of blurring the container of menus and popovers. */
+body[data-tg] [data-slot="root"] > div > [class$="_centerCol"]:has([data-global-panel] [data-slot="main"]:is([data-plugin="@deepseek-ai/dsh-client-ui-plugin-manager"],[data-plugin="@deepseek-ai/dsh-client-ui-schedule"])){
+  background:linear-gradient(155deg,var(--tg-reflect),transparent 45%),var(--tg-page)
+}
+body[data-tg] [data-global-panel] [data-testid="task-manager-page"]{background:transparent}
+body[data-tg] [data-global-panel] [data-plugin-bar]{
+  background:linear-gradient(160deg,var(--tg-reflect),transparent),var(--tg-sheet)
+}
+body[data-tg] [data-global-panel] nav:has(> [data-plugin-scroll-list]){
+  background:linear-gradient(162deg,var(--tg-bottom),transparent),var(--tg-tile)
+}
+body[data-tg] [data-plugin-scroll-list] [data-selected="true"],
+body[data-tg] [data-testid="task-manager-page"] [class*="_filterTab"][aria-pressed="true"]{
+  background:linear-gradient(145deg,var(--tg-reflect),transparent),var(--dsw-alias-interactive-bg-active);
+  box-shadow:inset 0 1px 0 var(--tg-rail-edge),0 1px 3px #00173512
+}
+body[data-tg] [data-testid="schedule-recommendations"] ul{row-gap:10px}
+body[data-tg] [data-testid="schedule-recommendations"] li > button{
+  background:linear-gradient(135deg,var(--tg-reflect),transparent 55%),var(--tg-tile);
+  box-shadow:inset 0 0 0 1px var(--tg-rail-edge);height:100%
+}
+body[data-tg] [data-testid="schedule-recommendations"] li > button:hover{background-color:var(--tg-soft)}
+@media(prefers-reduced-motion:reduce){
+  body[data-tg] [data-conversation-variant="main"] [data-composer-card],
+  body[data-tg] [data-slot="sidebar"] button[class*="_newSession"]{transition:none}
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+  body[data-tg] [data-slot="root"] > div:has(> [data-shell-bottom])::after{display:none}
+  body[data-tg] :is([data-menu-material],[role="dialog"],[role="tooltip"],[data-composer-card],.tg-lens-preview,[data-slot="root"]){
+    --tg-float:var(--tg-layer);--tg-sheet:var(--tg-layer);--tg-rail:var(--tg-side);
+    --tg-input:var(--tg-layer);--tg-page:var(--tg-base);--tg-vapor:none;--tg-fog:none
+  }
+}

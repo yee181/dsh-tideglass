@@ -1,0 +1,123 @@
+/* The native hit box and focus ring are never scaled. */
+.tg-optic{position:absolute;display:block;z-index:-1;max-width:none!important;pointer-events:none}
+.tg-optic[hidden]{display:none}
+body[data-tg] .tg-lens-preview{isolation:isolate}
+body[data-tg] [data-phase="hero"] [data-composer-card] :is([class$="_modes"],[class$="_model"]){
+  --dsw-alias-label-tertiary:var(--tg-ink);--dsw-alias-label-secondary:var(--tg-ink)
+}
+body[data-tg] [data-phase="hero"] [data-composer-card] :is([class$="_modes"],[class$="_model"]) button{
+  text-shadow:0 1px 4px var(--tg-base),0 0 7px var(--tg-base);
+}
+body[data-tg] [data-phase="hero"] [data-composer-card] [data-composer-placeholder]{
+  text-shadow:0 1px 5px var(--tg-base)
+}
+body[data-tg] [data-shortcut-modal=settings] nav [data-tg-nav]{
+  position:relative;isolation:isolate
+}
+body[data-tg] [data-tg-nav]::before{
+  content:"";position:absolute;left:0;top:0;pointer-events:none;z-index:-1;
+  translate:var(--tg-tab-left) var(--tg-tab-top);width:var(--tg-tab-width);height:var(--tg-tab-height);
+  background:linear-gradient(124deg,var(--tg-reflect),transparent 60%),var(--dsw-alias-interactive-bg-active);
+  box-shadow:inset 0 1px 1px var(--tg-rim),inset 0 -1px 2px var(--tg-glint);
+  border-radius:14px;corner-shape:round
+}
+body[data-tg] [data-shortcut-modal=settings][role=dialog] nav [data-tg-nav] [aria-current=true]{background:transparent;box-shadow:none}
+body[data-tg-motion] [data-tg-nav]::before{
+  transition:translate calc(350ms * var(--tg-pace,0)) var(--tg-spring),width calc(320ms * var(--tg-pace,0)) var(--tg-spring)
+}
+body[data-tg] [data-tg-optic="composer"]>.tg-optic{border-radius:0}
+body[data-tg] .tg-panel :is(.tg-tabs,.tg-segments){position:relative;isolation:isolate}
+body[data-tg] .tg-panel :is(.tg-tabs,.tg-segments)>.tg-btn{position:relative}
+body[data-tg] .tg-panel .tg-segments{corner-shape:round;border-radius:20px;box-shadow:inset 0 1px 3px #001c361c}
+body[data-tg] .tg-panel .tg-segments [aria-pressed=true]{background:none;box-shadow:none;color:var(--tg-ink)}
+body[data-tg] .tg-panel .tg-tabs [aria-pressed=true]::after{display:none}
+body[data-tg] .tg-panel :is(.tg-tabs,.tg-segments)::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;left:0;width:var(--tg-span);
+  translate:var(--tg-pos) 0;corner-shape:round;border-radius:99px;
+}
+body[data-tg] .tg-panel .tg-tabs::before{bottom:-1px;height:2px;background:var(--tg-accent)}
+body[data-tg] .tg-panel .tg-segments::before{
+  top:3px;bottom:3px;background:linear-gradient(143deg,var(--tg-reflect),transparent 38%,var(--tg-bottom)),var(--tg-button);
+  box-shadow:inset 0 1px 1px var(--tg-rim),inset 0 -1px 2px var(--tg-glint),0 0 0 1px var(--tg-rail-edge),0 2px 5px #00142e28;
+}
+body[data-tg-motion]{
+  --tg-spring:linear(0,.095 6%,.345 14%,.80 30%,.96 40%,1.032 52%,1.042 60%,1.007 82%,1);
+}
+body[data-tg-motion="balanced"]{
+  --tg-spring:linear(0,.075 6%,.31 14%,.75 30%,.93 41%,1.02 56%,1.025 63%,1.005 84%,1);
+}
+body[data-tg-motion="elegant"]{
+  --tg-spring:linear(0,.055 6%,.24 14%,.53 25%,.78 37%,.94 49%,1.012 64%,1.009 74%,1);
+}
+body[data-tg-motion] .tg-panel :is(.tg-tabs,.tg-segments)::before{
+  transition:translate calc(380ms * var(--tg-pace,0)) var(--tg-spring),width calc(300ms * var(--tg-pace,0)) var(--tg-spring),scale calc(300ms * var(--tg-pace,0)) var(--tg-spring)
+}
+body[data-tg-motion] .tg-panel .tg-segments:active::before{scale:1.08 1.12}
+body[data-tg-motion] .tg-panel .tg-switch span{
+  transition:transform calc(380ms * var(--tg-pace,0)) var(--tg-spring),scale calc(260ms * var(--tg-pace,0)) var(--tg-spring);
+  background:linear-gradient(150deg,#fff,#edf6ff);box-shadow:inset 0 1px 1px white,inset 0 -1px 2px #14345826,0 1px 5px #00193355
+}
+body[data-tg-motion] .tg-panel .tg-switch:active span{scale:1.28 1.08}
+body[data-tg-motion] .tg-panel .tg-slider input::-webkit-slider-thumb{
+  transition:transform calc(320ms * var(--tg-pace,0)) var(--tg-spring),box-shadow calc(220ms * var(--tg-pace,0)) ease;
+}
+body[data-tg-motion] .tg-panel .tg-slider input:active::-webkit-slider-thumb{
+  transform:scale(1.46,1.26);background:linear-gradient(145deg,#fffe,#e5f8ff7d 59%,#fffd);
+  box-shadow:inset 0 1px 2px white,inset 0 -2px 3px #effbffff,0 2px 8px #0a2f5850
+}
+body[data-tg-motion] [data-menu-material]>[aria-hidden=true]:first-child::before{
+  content:"";position:absolute;top:0;left:0;z-index:1;pointer-events:none;
+  width:var(--tg-row-w);height:var(--tg-row-h);translate:var(--tg-row-x) var(--tg-row-y);
+  border-radius:13px;corner-shape:round;opacity:0;
+  background:linear-gradient(115deg,var(--tg-reflect),transparent 65%),var(--dsw-alias-interactive-bg-active);
+  box-shadow:inset 0 1px 1px var(--tg-rail-edge),inset 0 -1px 1px var(--tg-glint),0 2px 4px #00183214;
+  transition:translate calc(230ms * var(--tg-pace,0)) cubic-bezier(.16,.79,.2,1),width calc(220ms * var(--tg-pace,0)) ease,height calc(220ms * var(--tg-pace,0)) ease,opacity calc(120ms * var(--tg-pace,0)) ease
+}
+body[data-tg-motion] [data-menu-material]>[aria-hidden=true][data-tg-sweep]:first-child::before{
+  transition-duration:calc(95ms * var(--tg-pace)),calc(100ms * var(--tg-pace)),calc(100ms * var(--tg-pace)),calc(120ms * var(--tg-pace))
+}
+body[data-tg-motion] [data-menu-material]>[aria-hidden=true][data-tg-hover]:first-child::before{opacity:1}
+body[data-tg-motion] [data-menu-material]:has(>[data-tg-hover]) :is([role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],[role=option]):is(:hover,:focus-visible,[aria-selected=true]):not(:disabled,[aria-disabled=true],[class*="_danger"]){
+  background:transparent;box-shadow:none
+}
+body[data-tg-motion] :is([data-sidebar-toggle],[data-sidebar-opener],[data-sidebar-right-toggle],[data-slot=sidebar] button[class*="_newSession"],[data-composer-card] button[class*="_primary"]) svg,
+body[data-tg-motion] :is(.tg-action,.tg-tile .tg-art){
+  transition:scale calc(340ms * var(--tg-pace,0)) var(--tg-spring),box-shadow calc(180ms * var(--tg-pace,0)) ease,background-color calc(200ms * var(--tg-pace,0)) ease
+}
+body[data-tg-motion] :is([data-sidebar-toggle],[data-sidebar-opener],[data-sidebar-right-toggle],[data-slot=sidebar] button[class*="_newSession"],[data-composer-card] button[class*="_primary"]):hover:not(:disabled) svg{scale:1.12}
+body[data-tg-motion] :is(.tg-action,.tg-tile .tg-art):hover{scale:1.045}
+body[data-tg-motion] :is([data-sidebar-toggle],[data-sidebar-opener],[data-sidebar-right-toggle],[data-slot=sidebar] button[class*="_newSession"],[data-composer-card] button[class*="_primary"]):active:not(:disabled) svg,
+body[data-tg-motion] :is(.tg-action,.tg-tile .tg-art):active{
+  scale:.89;transition-duration:calc(90ms * var(--tg-pace,0))
+}
+body[data-tg-motion] .tg-panel :is(.tg-table,.tg-tiles,.tg-row:not(.tg-mode),.tg-slider){
+  animation:tg-content-in calc(260ms * var(--tg-pace,0)) cubic-bezier(.17,.7,.2,1)
+}
+@keyframes tg-content-in{from{opacity:.35;translate:0 6px}to{opacity:1;translate:0 0}}
+body[data-tg] [data-phase="hero"] [data-tg-optic="composer"]::before,
+body[data-tg] [data-phase="hero"] [data-tg-optic="composer"]::after,
+body[data-tg] .tg-lens-preview[data-tg-optic]::after,
+body[data-tg] [data-tg-optic="menu"] > [aria-hidden="true"]:first-child::after{display:none}
+body[data-tg] .tg-panel .tg-lens-preview[data-tg-optic]{
+  background:transparent;backdrop-filter:none;box-shadow:var(--tg-shadow)
+}
+/* Leave live content visible in the middle of menus and active sessions. */
+/* A moving patch of light should not repaint the backdrop or change the
+   inherited variables of every menu item. Keep it on the decorative layer. */
+body[data-tg] [data-menu-material="translucent"][data-tg-optic="menu"] > [aria-hidden="true"]:first-child{
+  overflow:clip;
+  background:radial-gradient(ellipse 70% 11px at 65% 102%,var(--tg-prism),transparent),
+    linear-gradient(149deg,var(--tg-reflect),transparent 42%,transparent 62%,var(--tg-bottom)),var(--tg-float)
+}
+.tg-gleam{
+  display:block;position:absolute;pointer-events:none;
+  left:-150px;top:-94px;width:300px;height:188px;
+  background:radial-gradient(ellipse closest-side,var(--tg-gleam),transparent);
+  will-change:translate
+}
+body[data-tg] [data-tg-optic="menu"] > [aria-hidden="true"]:first-child>.tg-optic,
+body[data-tg] [data-phase="active"] [data-tg-optic] > .tg-optic{
+  border-radius:inherit;corner-shape:round;opacity:.88;
+  mask:linear-gradient(to bottom,black,transparent 12px,transparent calc(100% - 12px),black),
+       linear-gradient(to right,black,transparent 10px,transparent calc(100% - 10px),black)
+}
